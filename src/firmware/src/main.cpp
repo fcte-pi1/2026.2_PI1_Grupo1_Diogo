@@ -1233,7 +1233,12 @@ void navigationTask(void*) {
 
         // Limite de bateria fraca pelo `calib bateria_minima` (padrão 6,6 V). Nos testes de 20/11 o INA219 do robô lê ~1,7 V
         // abaixo do cellmeter, e o limite foi posto em 5,5 V com `calib bateria_minima=5.5` enquanto a equipe de energia investiga.
+#if CONFIG_RATO_BANCADA
+        // Bancada: o adaptador simulado não tem calib; vale o limite padrão.
+        const double lowBatteryV = domain::BatteryMonitor::kDefaultLowVoltageV;
+#else
         const double lowBatteryV = gMotion.calibration().batteryLowV;
+#endif
         if (lowBatteryV < domain::BatteryMonitor::kDefaultLowVoltageV) {
             ESP_LOGW(kTag, "AVISO: limite de bateria fraca em %.1f V (padrao %.1f V)", lowBatteryV,
                      domain::BatteryMonitor::kDefaultLowVoltageV);
