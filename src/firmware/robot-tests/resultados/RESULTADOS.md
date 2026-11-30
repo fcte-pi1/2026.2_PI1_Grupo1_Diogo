@@ -5078,3 +5078,35 @@ Primeira corrida do carrinho na protoboard (30/11), 4x4, largada (l3,c0) pela es
 - quedas_tof: 0
 - calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
 
+## PROTO-4x4-30-11 (tentativa 5) — corrida — FALHOU — 18:03:47
+
+5a corrida na protoboard (30/11), roda de 30,2 mm. Log: logs/corridas/PROTO-4x4-30-11/PROTO-4x4-30-11_t5.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l2,c1
+- fora: 0
+- tempo_s: 38.6
+- s_por_passo: 6.59
+- curvas: 10
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 57.8
+- curva_final_max: 88.2
+- reta_giro_max: 0.1
+- lateral_pos_curva_min: 0
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 4
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
