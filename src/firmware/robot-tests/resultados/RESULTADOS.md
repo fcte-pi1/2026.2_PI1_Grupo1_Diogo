@@ -5014,3 +5014,67 @@ Primeira corrida do carrinho na protoboard (30/11), 4x4, largada (l3,c0) pela es
 - quedas_tof: 0
 - calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
 
+## PROTO-4x4-30-11 (tentativa 3) — corrida — FALHOU — 17:29:59
+
+3a corrida na protoboard (30/11), parada pela frente na reta inteira. Log: logs/corridas/PROTO-4x4-30-11/PROTO-4x4-30-11_t3.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l2,c1
+- fora: 0
+- tempo_s: 39.8
+- s_por_passo: 6.78
+- curvas: 10
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 61.5
+- curva_final_max: 88.1
+- reta_giro_max: 0.0
+- lateral_pos_curva_min: 3
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 4
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
+## PROTO-4x4-30-11 (tentativa 4) — corrida — FALHOU — 17:46:00
+
+4a corrida na protoboard (30/11), fios presos dentro do chassi. Log: logs/corridas/PROTO-4x4-30-11/PROTO-4x4-30-11_t4.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l2,c2
+- fora: 0
+- tempo_s: 44.5
+- s_por_passo: 7.7
+- curvas: 11
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 53.8
+- curva_final_max: 88.1
+- reta_giro_max: 0.0
+- lateral_pos_curva_min: 0
+- rumo_perdido: 0
+- curva_travada: 4
+- tentativa2: 1
+- paradas_pela_frente: 4
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
