@@ -1102,6 +1102,13 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
     static int16_t rightTofTrace[kSpeedTraceMax];
     static int16_t poseTrace[kSpeedTraceMax];
     static int16_t termTrace[kSpeedTraceMax];
+    // O que a parada pela frente recebeu do ToF frontal (30/11: na 2ª reta da 1ª corrida na protoboard o
+    // robô bateu de frente com `frente=-1`, e não dava para saber por quê). A série NÃO lê o sensor (o
+    // freshReading consome a medida): grava a última consulta da parada. mm se a medida valeu; senão
+    // um código: -1 fora da janela da parada, -2 sem medida nova, -3 sem alvo, -4 incerto,
+    // -5 muito perto (< 40 mm), -6 falha.
+    static int16_t frontTofTrace[kSpeedTraceMax];
+    int16_t frontTraceNow = -1;
     int speedTraceCount = 0;
     double nextSpeedTrace = 0.0;
 #endif
@@ -1159,6 +1166,7 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
             rightTofTrace[speedTraceCount] = rightWall.valid ? static_cast<int16_t>(std::lround(rightWall.mm)) : -1;
             poseTrace[speedTraceCount] = static_cast<int16_t>(std::lround(10.0 * poseOffsetMm));
             termTrace[speedTraceCount] = static_cast<int16_t>(std::lround(10.0 * wallFilter.value()));
+            frontTofTrace[speedTraceCount] = frontTraceNow;
             speedTrace[speedTraceCount++] =
                 static_cast<int16_t>(std::lround(0.5 * (leftSpeedMmS + rightSpeedMmS)));
             nextSpeedTrace += 0.05;
@@ -1226,12 +1234,32 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
         // Parada pela parede da frente: só para a frente, e só na última célula do trecho (numa reta de
         // uma célula, depois de meia reta, como antes).
         const double planned = move.target();
-        if (readTofInStraight && !suppressFrontStop_ && sign > 0.0 && front_ != nullptr &&
-            now - lastFrontPoll >= kWallPollS &&
-            travelled > std::max(0.5 * planned, planned - 0.5 * domain::robot::kCellSizeMm)) {
+        const bool frontWindow = readTofInStraight && !suppressFrontStop_ && sign > 0.0 && front_ != nullptr &&
+                                 travelled > std::max(0.5 * planned, planned - 0.5 * domain::robot::kCellSizeMm);
+#if CONFIG_RATO_LOG_RETA
+        if (!frontWindow) {
+            frontTraceNow = -1;
+        }
+#endif
+        if (frontWindow && now - lastFrontPoll >= kWallPollS) {
             lastFrontPoll = now;
-            if (const auto reading = front_->freshReading(Vl53l1xSensorAdapter::Side::Front);
-                reading && (reading->kind == drivers::ReadingKind::Distance ||
+            const auto reading = front_->freshReading(Vl53l1xSensorAdapter::Side::Front);
+#if CONFIG_RATO_LOG_RETA
+            if (!reading) {
+                frontTraceNow = -2;
+            } else {
+                switch (reading->kind) {
+                    case drivers::ReadingKind::Distance:
+                        frontTraceNow = static_cast<int16_t>(std::clamp<int>(reading->mm, 0, 9999));
+                        break;
+                    case drivers::ReadingKind::NoTarget: frontTraceNow = -3; break;
+                    case drivers::ReadingKind::Uncertain: frontTraceNow = -4; break;
+                    case drivers::ReadingKind::TooClose: frontTraceNow = -5; break;
+                    case drivers::ReadingKind::Fault: frontTraceNow = -6; break;
+                }
+            }
+#endif
+            if (reading && (reading->kind == drivers::ReadingKind::Distance ||
                             reading->kind == drivers::ReadingKind::TooClose)) {
                 frontMm = reading->mm;
                 // "Muito perto" (< 40 mm, parede encostada) também para a reta.
@@ -1295,6 +1323,7 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
     logSeries("tensao 50ms (V/10)", voltsTrace);
     logSeries("tof E 50ms (mm)", leftTofTrace);
     logSeries("tof D 50ms (mm)", rightTofTrace);
+    logSeries("tof F 50ms (mm)", frontTofTrace);
     logSeries("pose 50ms (mm*10)", poseTrace);
     logSeries("termo 50ms (mm*10)", termTrace);
 #endif
