@@ -4952,3 +4952,34 @@ Calibração em uso depois de gravar o firmware novo (calib). Comando(s): calib.
 
 - nota sobre o E0 (15:44:34): 25/11 ESP nova MAC 68:9d:d2:c2:d0:74 (fora do robo, so USB), firmware teste-v3 recompilado (pilha termico 8192, calib nos padroes). Boot estavel, BLE conectado. E0 t4 FALHOU so por perda de linhas no BLE (49/52); curva_dir_fora=8, rumo_max_mm=6 e rumo_max_lateral=8 confirmadas em nova leitura: 52/52 corretas. Nada testado no robo.
 
+## PROTO-4x4-30-11 (tentativa 1) — corrida — FALHOU — 17:13:48
+
+Primeira corrida do carrinho na protoboard (30/11), 4x4, largada (l3,c0) pela esquerda, calib padrao (23/11). Log: logs/corridas/PROTO-4x4-30-11/PROTO-4x4-30-11_t1.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c2
+- fora: 0
+- tempo_s: 15.4
+- s_por_passo: 10.26
+- curvas: 2
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 90
+- frontal_na_parada_abaixo_40: 0
+- curva_final_min: 88.0
+- curva_final_max: 88.0
+- lateral_pos_curva_min: 51
+- rumo_perdido: 0
+- curva_travada: 0
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
