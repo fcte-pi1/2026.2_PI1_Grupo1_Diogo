@@ -36,6 +36,19 @@ TEST(BoardPinsProto, NenhumPinoUsadoDuasVezes) {
     EXPECT_EQ(std::set<int>(std::begin(kUsed), std::end(kUsed)).size(), std::size(kUsed));
 }
 
+// Sentidos medidos no carrinho em 30/11 (rodas no ar, "motor e/d 2.5 2000"): a roda esquerda girava
+// para trás com o comando de frente, e o encoder direito contava negativo com a roda indo para a frente.
+TEST(BoardPinsProto, SentidoDoMotorEsquerdoEDoEncoderDireitoMedidosNoCarrinho) {
+    EXPECT_EQ(kMotorLeftIn1, GPIO_NUM_5);
+    EXPECT_EQ(kMotorLeftIn2, GPIO_NUM_4);
+    EXPECT_EQ(kMotorRightIn1, GPIO_NUM_6);
+    EXPECT_EQ(kMotorRightIn2, GPIO_NUM_7);
+    EXPECT_EQ(kEncLeftA, GPIO_NUM_13);
+    EXPECT_EQ(kEncLeftB, GPIO_NUM_14);
+    EXPECT_EQ(kEncRightA, GPIO_NUM_16);
+    EXPECT_EQ(kEncRightB, GPIO_NUM_15);
+}
+
 TEST(BoardPinsProto, SemLedsNemInterrupcaoDaImu) {
     EXPECT_EQ(kLedReady, GPIO_NUM_NC);
     EXPECT_EQ(kLedError, GPIO_NUM_NC);

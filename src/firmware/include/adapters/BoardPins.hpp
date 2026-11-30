@@ -66,18 +66,20 @@ constexpr gpio_num_t kTofFrontXshut = GPIO_NUM_10;
 constexpr gpio_num_t kTofLeftXshut = GPIO_NUM_11;
 constexpr gpio_num_t kTofRightXshut = GPIO_NUM_18;
 
-// DRV8833 (o STBY/SLP fica fixo no 3V3)
-constexpr gpio_num_t kMotorLeftIn1 = GPIO_NUM_4;
-constexpr gpio_num_t kMotorLeftIn2 = GPIO_NUM_5;
+// DRV8833 (o STBY/SLP fica fixo no 3V3). Motor esquerdo com IN1/IN2 em 5/4, e não 4/5: no carrinho de
+// 30/11 o comando de frente girava a roda esquerda para trás (fios do motor invertidos na montagem).
+constexpr gpio_num_t kMotorLeftIn1 = GPIO_NUM_5;
+constexpr gpio_num_t kMotorLeftIn2 = GPIO_NUM_4;
 constexpr gpio_num_t kMotorRightIn1 = GPIO_NUM_6;
 constexpr gpio_num_t kMotorRightIn2 = GPIO_NUM_7;
 
 // Encoders em quadratura. O direito fica em 15/16, e não em 3/46: são pinos de strapping, e um
-// encoder segurando o 46 em nível alto pode impedir a gravação.
+// encoder segurando o 46 em nível alto pode impedir a gravação. O direito tem A/B em 16/15, e não 15/16:
+// em 30/11 a roda direita girava para a frente e o encoder contava negativo (fios A e B invertidos).
 constexpr gpio_num_t kEncLeftA = GPIO_NUM_13;
 constexpr gpio_num_t kEncLeftB = GPIO_NUM_14;
-constexpr gpio_num_t kEncRightA = GPIO_NUM_15;
-constexpr gpio_num_t kEncRightB = GPIO_NUM_16;
+constexpr gpio_num_t kEncRightA = GPIO_NUM_16;
+constexpr gpio_num_t kEncRightB = GPIO_NUM_15;
 
 // Interface local
 constexpr gpio_num_t kLedReady = GPIO_NUM_NC;  // sem LED
