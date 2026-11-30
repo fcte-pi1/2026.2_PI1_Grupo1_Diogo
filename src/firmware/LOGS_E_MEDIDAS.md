@@ -123,13 +123,14 @@ retas boas giram até 2,1).
 | `motor e\|d\|ed <volts> <ms>` | Roda esquerda, direita ou as duas com tensão fixa (negativa = para trás), até 7,5 V e 3000 ms: pulsos a cada 100 ms, velocidade, corrente e bateria. **Robô suspenso** |
 | `rodas` | Varredura das duas rodas nos dois sentidos (~15 s): tensão em que cada uma parte, velocidade e corrente a 3 V e a 6 V, sentido do encoder e se a outra roda contou. Termina em `rodas: resumo: ... -> OK` ou `-> PROBLEMA`, com a lista na linha `rodas: problemas: ...` logo acima. **Robô suspenso** |
 | `enc [s]` | Motores soltos por `s` segundos (padrão 10): os pulsos de cada encoder, para girar as rodas à mão. Uma volta para a frente = +285 |
+| `bip <Hz> <ms>` | **Novo (30/11)**: tom contínuo no buzzer, de 100 a 10000 Hz e até 10000 ms (ex.: `bip 2000 5000`). Para testar a montagem do buzzer e medir com multímetro (base e coletor do BC547) sem apertar o BOOT. Log: `teste: bip: buzzer (GPIO 12) a 2000 Hz por 5000 ms` e `teste: bip: fim`. Não mexe os motores, então vale também em Erro |
 | `calib` | **Calibração sem regravar** (16/11): mostra os valores em uso, um por linha (`calib: nome = valor unidade (faixa) padrao/ALTERADO`). Ver a seção 6 |
 | `labirinto 4x8` (ou `4x12`, `8x4`, `12x4`, `4x4`) | **Novo (19/11)**: troca o tipo de labirinto da PRÓXIMA largada, para o 4x8 e o 4x12 em pé, que o DIP não escolhe (a combinação das vias 1 e 2 fechadas é proibida, #393). Nomes em colunas x linhas. O canto é o da via 3. Vale até reiniciar; `labirinto dip` volta ao DIP. Nada se move. O painel recebe o em pé como o deitado (4x8 -> "8x4"), com o mapa girado 90 graus |
 | **Botão de largada** (19/11) | **Toque curto** larga, agora ao SOLTAR (antes era ao apertar). **Toque longo** (segurar ~1 s, proposta a confirmar) NÃO larga: alterna a orientação do labirinto, **sem BLE**: 8x4 <-> 4x8, 12x4 <-> 4x12 e **4x4 <-> "4x4 girado"** (para testar o relato girado com o único labirinto físico: o robô navega o mapa normal e só o relato ao painel gira 90 graus). Som: 3 bips curtos = em pé, 1 bip longo = deitado. Log: `main: toque longo: labirinto 4x4 EM PE (relato ao painel: 4x4, mapa girado 90 graus)`. O comando `labirinto` zera o toque longo |
 | `calib nome=valor ...` | Troca um ou mais valores e grava na memória do robô (vale depois de reiniciar). Fora da faixa ou nome errado: `calib: RECUSADO, nada mudou`. `calib padrao` volta aos de fábrica |
 
 Depois de um Erro (corrida que falhou, auto-teste reprovado), os comandos de leitura (`tof`,
-`tofmon`, `tofrec`, `giro`, `diag`, `saude`, `enc`) continuam valendo: dá para ver onde o robô
+`tofmon`, `tofrec`, `giro`, `diag`, `saude`, `enc`, `bip`) continuam valendo: dá para ver onde o robô
 parou sem tirá-lo da pista. Os que mexem os motores respondem `comando ... IGNORADO` até
 `reiniciar`.
 

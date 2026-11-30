@@ -331,6 +331,13 @@ std::atomic<int> gTestWheelMs{0};
 std::atomic<bool> gTestWheelSweep{false};
 // "enc [s]": pulsos dos encoders com os motores soltos, para girar as rodas à mão.
 std::atomic<int> gTestEncoderSeconds{0};
+// "bip <Hz> <ms>" (30/11): tom contínuo no buzzer, para testar a montagem (BC547, buzzer) e medir
+// com multímetro sem apertar o BOOT. Não mexe os motores, então vale também em Erro.
+std::atomic<int> gTestBeepHz{0};
+std::atomic<int> gTestBeepMs{0};
+inline constexpr int kBeepMinHz = 100;
+inline constexpr int kBeepMaxHz = 10000;
+inline constexpr int kBeepMaxMs = 10000;
 // Comandos recusados (desconhecidos ou fora da faixa). O callback do BLE só conta; quem loga é a
 // tarefa de navegação (a pilha da tarefa do NimBLE é pequena para formatar uma linha de log).
 std::atomic<int> gRejectedCommands{0};
@@ -347,6 +354,7 @@ void discardTestCommands() {
     any = (gTestWheelMask.exchange(0) != 0) || any;
     any = gTestWheelSweep.exchange(false) || any;
     any = (gTestEncoderSeconds.exchange(0) != 0) || any;
+    any = (gTestBeepMs.exchange(0) != 0) || any;
     any = (gTestTofMonSeconds.exchange(0) != 0) || any;
     any = (gTestGyroAngleSeconds.exchange(0) != 0) || any;
     any = gTestTof.exchange(false) || any;
@@ -432,6 +440,16 @@ void onBleCommand(const std::string& command) {
         }
         gRemoteStop = false;
         gTestEncoderSeconds = seconds < 1 ? 1 : seconds > 60 ? 60 : seconds;
+    } else if (command.rfind("bip ", 0) == 0) {
+        int hz = 0;
+        int ms = 0;
+        if (std::sscanf(command.c_str() + 4, "%d %d", &hz, &ms) == 2 && hz >= kBeepMinHz &&
+            hz <= kBeepMaxHz && ms > 0 && ms <= kBeepMaxMs) {
+            gTestBeepHz = hz;
+            gTestBeepMs = ms;
+        } else {
+            ++gRejectedCommands;
+        }
     } else if (command.rfind("motor ", 0) == 0) {
         // "motor e 3.0 1000": roda esquerda a 3 V por 1 s (negativo = para trás). "d" = direita,
         // "ed" = as duas. No máximo o teto de tensão do controle e 3 s.
@@ -875,6 +893,13 @@ void serviceTestCommands(const domain::MazeSetup& setup, bool allowMotion) {
     };
     if (const int rejected = gRejectedCommands.exchange(0); rejected > 0) {
         ESP_LOGW("teste", "%d comando(s) recusado(s): desconhecido ou fora da faixa", rejected);
+    }
+    if (const int ms = gTestBeepMs.exchange(0); ms > 0) {
+        const int hz = gTestBeepHz.load();
+        ESP_LOGI("teste", "bip: buzzer (GPIO %d) a %d Hz por %d ms", static_cast<int>(adapters::pins::kBuzzer),
+                 hz, ms);
+        gLocal.beep(static_cast<uint32_t>(hz), static_cast<uint32_t>(ms));
+        ESP_LOGI("teste", "bip: fim");
     }
     if (const int ms = gTestMs.exchange(0); ms > 0 && !refused("frente")) {
         gMotion.setBatteryVolts(gPower.busVoltageV());
