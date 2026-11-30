@@ -16,6 +16,7 @@
 #include "controller/RobotMotion.hpp"
 #include "domain/ArcClearance.hpp"
 #include "domain/DynamicFrontStop.hpp"
+#include "domain/FrontStopGuard.hpp"
 #include "domain/GyroBiasTracker.hpp"
 #include "domain/MotorVoltage.hpp"
 #include "domain/RobotParameters.hpp"
@@ -1060,6 +1061,7 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
     endRightVolts_ = 0.0;
     lastShortMm_ = 0.0;
     double lastFrontPoll = -kWallPollS;
+    domain::FrontStopGuard frontGuard;
     // Última leitura válida do frontal nesta reta (-1 = nenhuma). Só o log usa.
     [[maybe_unused]] int frontMm = -1;
     double headingDeg = 0.0;  // giro do robô durante a reta, pelo giroscópio (e, com `fusao_rumo`, pelas rodas)
@@ -1105,7 +1107,7 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
     // O que a parada pela frente recebeu do ToF frontal (30/11: na 2ª reta da 1ª corrida na protoboard o
     // robô bateu de frente com `frente=-1`, e não dava para saber por quê). A série NÃO lê o sensor (o
     // freshReading consome a medida): grava a última consulta da parada. mm se a medida valeu; senão
-    // um código: -1 fora da janela da parada, -2 sem medida nova, -3 sem alvo, -4 incerto,
+    // um código: -1 parada não consulta (ré ou desligada), -2 sem medida nova, -3 sem alvo, -4 incerto,
     // -5 muito perto (< 40 mm), -6 falha.
     static int16_t frontTofTrace[kSpeedTraceMax];
     int16_t frontTraceNow = -1;
@@ -1231,17 +1233,19 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
             }
         }
 
-        // Parada pela parede da frente: só para a frente, e só na última célula do trecho (numa reta de
-        // uma célula, depois de meia reta, como antes).
+        // Parada pela parede da frente (30/11): só para a frente, mas em TODA a reta, e não só na última
+        // célula do trecho (domain::FrontStopGuard). Consultar o frontal a reta inteira também mantém
+        // atual a leitura que o Navigator usa na reta contínua (senseMoving lê a última medida guardada):
+        // antes, ao perguntar se passava da próxima célula, ele via a medida de antes da reta.
         const double planned = move.target();
-        const bool frontWindow = readTofInStraight && !suppressFrontStop_ && sign > 0.0 && front_ != nullptr &&
-                                 travelled > std::max(0.5 * planned, planned - 0.5 * domain::robot::kCellSizeMm);
+        const bool frontPolled = readTofInStraight && !suppressFrontStop_ && sign > 0.0 && front_ != nullptr;
+        const bool inLastCell = travelled > std::max(0.5 * planned, planned - 0.5 * domain::robot::kCellSizeMm);
 #if CONFIG_RATO_LOG_RETA
-        if (!frontWindow) {
+        if (!frontPolled) {
             frontTraceNow = -1;
         }
 #endif
-        if (frontWindow && now - lastFrontPoll >= kWallPollS) {
+        if (frontPolled && now - lastFrontPoll >= kWallPollS) {
             lastFrontPoll = now;
             const auto reading = front_->freshReading(Vl53l1xSensorAdapter::Side::Front);
 #if CONFIG_RATO_LOG_RETA
@@ -1259,8 +1263,11 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
                 }
             }
 #endif
-            if (reading && (reading->kind == drivers::ReadingKind::Distance ||
-                            reading->kind == drivers::ReadingKind::TooClose)) {
+            domain::FrontReading judged = domain::FrontReading::NoInformation;
+            if (reading && reading->kind == drivers::ReadingKind::NoTarget) {
+                judged = domain::FrontReading::Far;
+            } else if (reading && (reading->kind == drivers::ReadingKind::Distance ||
+                                   reading->kind == drivers::ReadingKind::TooClose)) {
                 frontMm = reading->mm;
                 // "Muito perto" (< 40 mm, parede encostada) também para a reta.
                 // `parada_dinamica=1`: o limiar sobe pela distância que o robô ainda anda ao frear.
@@ -1269,11 +1276,14 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
                         ? domain::dynamicFrontStopMm(calibration_.frontStopMm,
                                                      0.5 * (leftSpeedMmS + rightSpeedMmS))
                         : calibration_.frontStopMm;
-                if (reading->kind == drivers::ReadingKind::TooClose || reading->mm < stopMm) {
-                    lastShortMm_ = std::max(0.0, planned - travelled);
-                    ++frontStops_;
-                    break;
-                }
+                judged = reading->kind == drivers::ReadingKind::TooClose || reading->mm < stopMm
+                             ? domain::FrontReading::Close
+                             : domain::FrontReading::Far;
+            }
+            if (frontGuard.update(judged, inLastCell)) {
+                lastShortMm_ = std::max(0.0, planned - travelled);
+                ++frontStops_;
+                break;
             }
         }
 
