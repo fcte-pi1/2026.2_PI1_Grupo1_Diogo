@@ -23,7 +23,7 @@ inline constexpr double kMotorMaxVolts = 7.5;
 // Bateria usada se a leitura do INA219 não for plausível.
 inline constexpr double kNominalBatteryVolts = 8.0;
 
-// mm por pulso do encoder (34 mm x pi / 285 = 0,3748).
+// mm por pulso do encoder (roda x pi / 285; 30,2 mm no carrinho da protoboard = 0,3329).
 inline constexpr double kMmPerPulse =
     domain::robot::kWheelDiameterMm * 3.14159265358979323846 / domain::robot::kCountsPerRevolution;
 

@@ -9,10 +9,12 @@ namespace micromouse::domain::robot {
 
 // Parâmetros físicos do robô. Os pulsos por volta foram medidos em 04/11 com o firmware de
 // diagnóstico (girando cada roda à mão, contagem 2x do PCNT): esquerda 284 e direita 286 por volta,
-// na média de 5 voltas. O "360" do docs/7.3 não se confirmou. A roda foi medida em 11/11: 32 mm (o
-// projeto dizia 34, e o robô andava ~6% a mais do que contava). A bitola de 88 mm ainda é valor de
-// projeto (#394). Com eles, dá 0,3527 mm por pulso e cerca de 511 pulsos por célula de 180 mm.
-inline constexpr double kWheelDiameterMm = 32.0;  // medido em 11/11 (era 34, de projeto)
+// na média de 5 voltas. O "360" do docs/7.3 não se confirmou. A roda: 34 mm de projeto; 32 mm medidos
+// em 11/11 no robô antigo; 30,2 mm no carrinho da protoboard (30/11: `andar 2` contou 360 mm e o
+// eixo parou 20 mm antes da divisa, ou seja, andou 340 mm de verdade; 32 x 340 / 360 = 30,2). Com
+// 30,2 mm, os arcos da corrida de 30/11 (rodas 705 e 302 pulsos em 88 graus) dão bitola de ~87 mm,
+// o que confirma os 88 de projeto (#394). Dá 0,3329 mm por pulso e cerca de 541 pulsos por célula.
+inline constexpr double kWheelDiameterMm = 30.2;  // carrinho da protoboard, 30/11 (era 32 no robô antigo)
 inline constexpr double kWheelWidthMm = 20.2;     // CAD (M7): largura do pneu
 inline constexpr int kCountsPerRevolution = 285;  // medido em 04/11 (esq 284, dir 286), 2x
 inline constexpr double kCellSizeMm = 180.0;
