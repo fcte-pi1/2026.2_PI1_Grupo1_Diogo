@@ -5110,3 +5110,236 @@ Primeira corrida do carrinho na protoboard (30/11), 4x4, largada (l3,c0) pela es
 - quedas_tof: 0
 - calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
 
+- calibração (01/12 12:04:11): gravado no robô: eixo_ate_tof_frente=100
+
+- calibração (01/12 12:29:07): gravado no robô: tof_lado_ao_centro=46.5
+
+## PROTO-4x4-01-12 (tentativa 1) — corrida — FALHOU — 13:45:35
+
+4x4, largada D4 pela esquerda, medidas novas do passo 2. Log: logs/corridas/PROTO-4x4-01-12/PROTO-4x4-01-12_t1.log.
+
+- labirinto: 4x4
+- via3: aberta
+- curvas: 0
+- ajustes_antes_da_curva: 0
+- rumo_perdido: 0
+- curva_travada: 0
+- tentativa2: 0
+- paradas_pela_frente: 0
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+- O ROBÔ REINICIOU SOZINHO durante a corrida
+
+## PROTO-4x4-01-12 (tentativa 2) — corrida — FALHOU — 13:51:47
+
+4x4, largada D4, medidas novas, depois de conferir conexoes. Log: logs/corridas/PROTO-4x4-01-12/PROTO-4x4-01-12_t2.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l2,c1
+- fora: 0
+- tempo_s: 40.4
+- s_por_passo: 6.96
+- curvas: 10
+- ajustes_antes_da_curva: 3
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 60.4
+- curva_final_max: 88.3
+- reta_giro_max: 0.0
+- lateral_pos_curva_min: 8
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 4
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
+- calibração (01/12 13:54:27): gravado no robô: max_parede=60
+
+## PROTO-4x4-01-12 (tentativa 3) — corrida — FALHOU — 14:00:56
+
+4x4, largada D4, max_parede=60. Log: logs/corridas/PROTO-4x4-01-12/PROTO-4x4-01-12_t3.log.
+
+- labirinto: 4x4
+- via3: aberta
+- curvas: 0
+- ajustes_antes_da_curva: 0
+- rumo_perdido: 0
+- curva_travada: 0
+- tentativa2: 0
+- paradas_pela_frente: 0
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- O ROBÔ REINICIOU SOZINHO durante a corrida
+
+## PROTO-4x4-01-12 (tentativa 4) — corrida — FALHOU — 14:08:58
+
+4x4, largada D4, max_parede=60. Log: logs/corridas/PROTO-4x4-01-12/PROTO-4x4-01-12_t4.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 10.7
+- s_por_passo: 5.09
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 43.2
+- curva_final_max: 43.2
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
+## PROTO-4x4-01-12 (tentativa 5) — corrida — FALHOU — 14:10:54
+
+4x4, largada D4 centrada, max_parede=60. Log: logs/corridas/PROTO-4x4-01-12/PROTO-4x4-01-12_t5.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 10.3
+- s_por_passo: 4.68
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 36.1
+- curva_final_max: 36.1
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
+- calibração (01/12 14:11:52): gravado no robô: max_parede=35
+
+- calibração (01/12 14:12:04): gravado no robô: max_parede=40
+
+## PROTO-4x4-01-12 (tentativa 6) — corrida — FALHOU — 14:12:49
+
+4x4, largada D4 centrada, max_parede=40. Log: logs/corridas/PROTO-4x4-01-12/PROTO-4x4-01-12_t6.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 11.7
+- s_por_passo: 6.12
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 27.3
+- curva_final_max: 27.3
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
+- calibração (01/12 14:13:56): gravado no robô: max_parede=35 folga_arco=24
+
+## PROTO-4x4-01-12 (tentativa 7) — corrida — FALHOU — 14:14:42
+
+4x4, largada D4 centrada, folga_arco=24. Log: logs/corridas/PROTO-4x4-01-12/PROTO-4x4-01-12_t7.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 10.7
+- s_por_passo: 5.08
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 45.8
+- curva_final_max: 45.8
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
+- calibração (01/12 14:19:39): gravado no robô: folga_arco=30
+
+## PROTO-4x4-01-12 (tentativa 8) — corrida — FALHOU — 14:21:00
+
+4x4, largada D4 centrada, folga_arco=30. Log: logs/corridas/PROTO-4x4-01-12/PROTO-4x4-01-12_t8.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l2,c1
+- fora: 0
+- tempo_s: 39.1
+- s_por_passo: 6.71
+- curvas: 10
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 59.2
+- curva_final_max: 88.3
+- reta_giro_max: 0.2
+- lateral_pos_curva_min: 0
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 4
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
