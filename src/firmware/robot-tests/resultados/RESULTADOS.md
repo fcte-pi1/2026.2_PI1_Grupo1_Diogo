@@ -5343,3 +5343,101 @@ Primeira corrida do carrinho na protoboard (30/11), 4x4, largada (l3,c0) pela es
 - quedas_tof: 0
 - calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
 
+## PROTO-4x4-01-12-tarde (tentativa 1) — corrida — FALHOU — 18:02:11
+
+ajuste fino desligado (firmware), labirinto da tarde, repeticao t2. Log: logs/corridas/PROTO-4x4-01-12-tarde/PROTO-4x4-01-12-tarde_t1.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l2,c1
+- fora: 0
+- tempo_s: 36.2
+- s_por_passo: 6.09
+- curvas: 6
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 60.9
+- curva_final_max: 88.6
+- reta_giro_max: 1.1
+- lateral_pos_curva_min: 3
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 4
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
+## PROTO-4x4-01-12-tarde (tentativa 2) — corrida — FALHOU — 18:07:22
+
+ajuste fino desligado, foco na curva B3->C3 (suspeita de pivo). Log: logs/corridas/PROTO-4x4-01-12-tarde/PROTO-4x4-01-12-tarde_t2.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l2,c1
+- fora: 0
+- tempo_s: 37.6
+- s_por_passo: 6.37
+- curvas: 6
+- ajustes_antes_da_curva: 2
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 61.1
+- curva_final_max: 88.3
+- reta_giro_max: 0.8
+- lateral_pos_curva_min: 10
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 4
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
+- calibração (01/12 18:15:49): gravado no robô: ajuste_fino_max=15
+
+## PROTO-4x4-01-12-tarde (tentativa 3) — corrida — FALHOU — 18:17:47
+
+ajuste fino LIGADO (calib ajuste_fino_max=15, arco e pivo), comparar com t1/t2. Log: logs/corridas/PROTO-4x4-01-12-tarde/PROTO-4x4-01-12-tarde_t3.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l2,c1
+- fora: 0
+- tempo_s: 38.1
+- s_por_passo: 6.51
+- curvas: 10
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 62.5
+- curva_final_max: 88.4
+- reta_giro_max: 0.6
+- lateral_pos_curva_min: 0
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 4
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
