@@ -1513,6 +1513,23 @@ void navigationTask(void*) {
 #endif
         if (reached) {
             session.reachedGoal();
+            // A célula do objetivo (01/12): a conferência da chegada acabou de ler os lados dela.
+            // Sem isto, o backend contava uma célula a menos e o painel não marcava o objetivo.
+            const domain::Position goal = navigator.getPosition();
+            const domain::ReportFrame::Walls goalWalls = gReport.walls(
+                maze.isBlocked(goal, domain::Direction::North),
+                maze.isBlocked(goal, domain::Direction::East),
+                maze.isBlocked(goal, domain::Direction::South),
+                maze.isBlocked(goal, domain::Direction::West));
+            TeleEvent goalEvent{};
+            goalEvent.kind = TeleEvent::Cell;
+            goalEvent.time = nowMs();
+            goalEvent.position = gReport.position(goal);
+            goalEvent.north = goalWalls.north;
+            goalEvent.east = goalWalls.east;
+            goalEvent.south = goalWalls.south;
+            goalEvent.west = goalWalls.west;
+            postEvent(goalEvent);
         } else {
             session.fault();
         }
@@ -1633,6 +1650,26 @@ void telemetryTask(void*) {
         }
 #endif
 
+        // `posicao` e `energia` da corrida, a partir do último estado gravado pela navegação.
+        auto publishCycle = [&](long time) {
+            telemetry::Snapshot snapshot = readState();
+            snapshot.speed.reset();
+#if CONFIG_RATO_BANCADA
+            // Bancada: sem INA219, valores fixos dentro da faixa aceita pelo backend.
+            snapshot.voltage = 7.4;
+            snapshot.amperage = 0.3;
+            snapshot.watts = 2.2;
+#else
+            snapshot.voltage = gPower.busVoltageV();
+            snapshot.amperage = gPower.currentA();
+            snapshot.watts = gPower.powerW();
+#endif
+            for (const std::string& message : emitter.encodeCycle(time, snapshot)) {
+                buffer.add(time, message);
+                gBle.publish(message);
+            }
+        };
+
         TeleEvent event;
         while (xQueueReceive(gEventQueue, &event, 0) == pdTRUE) {
             std::string message;
@@ -1647,6 +1684,12 @@ void telemetryTask(void*) {
                                                  event.east, event.south, event.west);
                     break;
                 case TeleEvent::End:
+                    // Um último `posicao` antes do fim (01/12): o ciclo periódico sai a cada ~100 ms,
+                    // e o fim chegava antes dele. O painel mostrava "desafio cumprido" com o robô
+                    // na célula de onde o último trecho partiu.
+                    if (running) {
+                        publishCycle(event.time);
+                    }
                     message = emitter.encodeRunResult(
                         event.time,
                         event.success ? protocol::RunResult::Success
@@ -1661,23 +1704,7 @@ void telemetryTask(void*) {
         }
 
         if (running) {
-            telemetry::Snapshot snapshot = readState();
-            snapshot.speed.reset();
-#if CONFIG_RATO_BANCADA
-            // Bancada: sem INA219, valores fixos dentro da faixa aceita pelo backend.
-            snapshot.voltage = 7.4;
-            snapshot.amperage = 0.3;
-            snapshot.watts = 2.2;
-#else
-            snapshot.voltage = gPower.busVoltageV();
-            snapshot.amperage = gPower.currentA();
-            snapshot.watts = gPower.powerW();
-#endif
-            const long time = nowMs();
-            for (const std::string& message : emitter.encodeCycle(time, snapshot)) {
-                buffer.add(time, message);
-                gBle.publish(message);
-            }
+            publishCycle(nowMs());
         }
 
         vTaskDelay(pdMS_TO_TICKS(100));
