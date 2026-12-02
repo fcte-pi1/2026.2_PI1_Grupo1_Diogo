@@ -60,6 +60,7 @@ add_executable(firmware_tests
     domain/WallPositionTest.cpp
     domain/DynamicFrontStopTest.cpp
     domain/FrontStopGuardTest.cpp
+    domain/CellsPassedTest.cpp
     domain/GyroBiasTrackerTest.cpp
     domain/ThermalWatchTest.cpp
     domain/SweptFootprintTest.cpp

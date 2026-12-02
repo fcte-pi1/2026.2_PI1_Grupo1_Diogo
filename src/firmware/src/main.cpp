@@ -27,6 +27,7 @@
 #include "adapters/Vl53l1xSensorAdapter.hpp"
 #include "domain/BatteryMonitor.hpp"
 #include "domain/ButtonGesture.hpp"
+#include "domain/CellsPassed.hpp"
 #include "domain/Calibration.hpp"
 #include "domain/Calibration.hpp"
 #include "domain/DipDecoder.hpp"
@@ -1459,22 +1460,31 @@ void navigationTask(void*) {
                 last = position;
             }
 
-            TeleEvent cellEvent{};
-            cellEvent.kind = TeleEvent::Cell;
-            cellEvent.time = nowMs();
             // As paredes da célula que o passo SENTIU. Antes ia a célula nova, ainda não lida, e o
-            // painel só mostrava o perímetro.
-            cellEvent.position = gReport.position(sensed);
-            const domain::ReportFrame::Walls reported = gReport.walls(
-                maze.isBlocked(sensed, domain::Direction::North),
-                maze.isBlocked(sensed, domain::Direction::East),
-                maze.isBlocked(sensed, domain::Direction::South),
-                maze.isBlocked(sensed, domain::Direction::West));
-            cellEvent.north = reported.north;
-            cellEvent.east = reported.east;
-            cellEvent.south = reported.south;
-            cellEvent.west = reported.west;
-            postEvent(cellEvent);
+            // painel só mostrava o perímetro. Na reta contínua (01/12) vão também as células do
+            // meio do trecho, com as paredes lidas ao passar: o protocolo pede uma `celula` por
+            // célula, e o backend conta a distância por elas (o painel mostrava metade).
+            auto postCell = [&](domain::Position cell, long time) {
+                TeleEvent cellEvent{};
+                cellEvent.kind = TeleEvent::Cell;
+                cellEvent.time = time;
+                cellEvent.position = gReport.position(cell);
+                const domain::ReportFrame::Walls reported = gReport.walls(
+                    maze.isBlocked(cell, domain::Direction::North),
+                    maze.isBlocked(cell, domain::Direction::East),
+                    maze.isBlocked(cell, domain::Direction::South),
+                    maze.isBlocked(cell, domain::Direction::West));
+                cellEvent.north = reported.north;
+                cellEvent.east = reported.east;
+                cellEvent.south = reported.south;
+                cellEvent.west = reported.west;
+                postEvent(cellEvent);
+            };
+            const long cellTime = nowMs();
+            postCell(sensed, cellTime);
+            for (const domain::Position& passed : domain::cellsPassedBetween(sensed, position)) {
+                postCell(passed, cellTime);
+            }
 
             telemetry::Snapshot state{};
             state.phase = session.getCurrentPhase();
