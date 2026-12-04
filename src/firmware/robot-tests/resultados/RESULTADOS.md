@@ -4983,13 +4983,15 @@ Primeira corrida do carrinho na protoboard (30/11), 4x4, largada (l3,c0) pela es
 - quedas_tof: 0
 - calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
 
-## PROTO-4x4-30-11 (tentativa 2) — corrida — PASSOU — 17:22:06
+## PROTO-4x4-30-11 (tentativa 2) — corrida — FALHOU — 17:22:06
 
 2a corrida na protoboard (30/11), com o log do frontal na reta. Log: logs/corridas/PROTO-4x4-30-11/PROTO-4x4-30-11_t2.log.
 
+> **Correção (04/12):** esta corrida foi registrada originalmente como `PASSOU` / `SUCESSO`, mas foi um sucesso falso. O robô ficou empurrando a parede em A2 com as rodas patinando, e a odometria contou células que ele não andou. Por isso a posição final `l0,c3` não é real. O resultado foi corrigido para `FALHA`.
+
 - labirinto: 4x4
 - via3: aberta
-- resultado: SUCESSO
+- resultado: FALHA (registrado originalmente como SUCESSO; sucesso falso)
 - passos: 2
 - celulas: 6
 - posicao_final: l0,c3
