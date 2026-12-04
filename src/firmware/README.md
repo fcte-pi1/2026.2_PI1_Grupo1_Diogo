@@ -21,7 +21,7 @@ cmake --build --preset debug
 ctest --preset debug
 ```
 
-Em 04/12/2026 são 446 testes: 417 passam e 29 falham. As 29 falhas são conhecidas: são testes que ainda esperam os padrões antigos do calib (commit `709ab32`) e precisam ser revistos.
+Em 04/12/2026 são 447 testes, todos passando. Os padrões do `calib` são as medidas gravadas no robô na apresentação de 02/12 ([`robot-tests/resultados/calib_02_12_medidas.txt`](robot-tests/resultados/calib_02_12_medidas.txt)).
 
 Firmware na placa (com o ESP-IDF v5.3 instalado e ativado):
 

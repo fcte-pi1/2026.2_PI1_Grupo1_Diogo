@@ -10,7 +10,8 @@
 namespace micromouse::domain {
 namespace {
 
-// Sem nenhum `calib`, o robô usa exatamente os valores que estavam fixos no código em 16/11.
+// Sem nenhum `calib`, o robô usa os valores das constantes do código. 04/12: constantes e padrões são os da
+// apresentação de 02/12 (robot-tests/resultados/calib_02_12_medidas.txt).
 TEST(Calibration, DefaultsAreTheValuesInUse) {
     const Calibration calibration;
     EXPECT_DOUBLE_EQ(calibration.axleToFrontMm, robot::kBody.axleToFrontMm);
@@ -18,11 +19,13 @@ TEST(Calibration, DefaultsAreTheValuesInUse) {
     EXPECT_DOUBLE_EQ(calibration.axleToFrontTofMm, robot::kBody.axleToFrontTofMm);
     EXPECT_DOUBLE_EQ(calibration.gyroScale, controller::robot::kGyroScaleCorrection);
     EXPECT_DOUBLE_EQ(calibration.arcBrakeDeg, controller::robot::kArcTurn.toleranceDeg);
-    EXPECT_DOUBLE_EQ(calibration.pivotBrakeDeg, controller::robot::kPivotMove.toleranceDeg);
+    // O freio do giro no lugar vem sempre do `calib` (padrão 4,0 desde 23/11); o kPivotMove guarda o 8,1 das simulações.
+    EXPECT_DOUBLE_EQ(calibration.pivotBrakeDeg, 4.0);
     EXPECT_DOUBLE_EQ(calibration.frontStopMm, controller::robot::kFrontStopMm);
     EXPECT_DOUBLE_EQ(calibration.autoBrake, 0.0);
-    EXPECT_DOUBLE_EQ(calibration.centerOnWalls, 0.0);
-    EXPECT_DOUBLE_EQ(calibration.headingGain, 0.0);
+    // Centralização pelas paredes e correção de rumo na reta: ligadas desde 23/11, como na apresentação.
+    EXPECT_DOUBLE_EQ(calibration.centerOnWalls, 1.0);
+    EXPECT_DOUBLE_EQ(calibration.headingGain, 1.0);
 }
 
 // Modo da curva fechada (item 1, 19/11): 0 = arco (o atual), 1 = uma roda.
@@ -58,16 +61,16 @@ TEST(Calibration, NewClosedLoopSwitchesHaveSafeDefaultsAndRanges) {
     EXPECT_DOUBLE_EQ(calibration.gyroBiasTracking, 0.0);
     // Reta contínua (20/11): vem LIGADA, a pedido do operador (o para-e-anda dava tranco em cada célula).
     EXPECT_DOUBLE_EQ(calibration.continuousRun, 1.0);
-    // Corredor e termo da parede (20/11): os valores de projeto, até serem medidos na pista.
+    // Corredor e termo da parede: os de 23/11, em uso na apresentação de 02/12 (ganho 3, teto 35 pulsos).
     EXPECT_DOUBLE_EQ(calibration.corridorWidthMm, 168.0);
-    EXPECT_DOUBLE_EQ(calibration.wallGainPulsesPerMm, 0.8);
-    EXPECT_DOUBLE_EQ(calibration.wallMaxPulses, 16.0);
+    EXPECT_DOUBLE_EQ(calibration.wallGainPulsesPerMm, 3.0);
+    EXPECT_DOUBLE_EQ(calibration.wallMaxPulses, 35.0);
     EXPECT_EQ(setCalibration(calibration, "largura_corredor", "150"), CalibrationSet::Ok);
     EXPECT_EQ(setCalibration(calibration, "largura_corredor", "100"), CalibrationSet::OutOfRange);
     EXPECT_EQ(setCalibration(calibration, "ganho_parede", "2"), CalibrationSet::Ok);
     EXPECT_EQ(setCalibration(calibration, "max_parede", "60"), CalibrationSet::Ok);
     EXPECT_EQ(setCalibration(calibration, "max_parede", "200"), CalibrationSet::OutOfRange);
-    EXPECT_DOUBLE_EQ(Calibration{}.arcClearanceMm, 12.0);  // folga do arco: o modelo de 20/11 pede ~12 mm
+    EXPECT_DOUBLE_EQ(Calibration{}.arcClearanceMm, 18.0);  // folga do arco: 18 mm desde 23/11 (o modelo de 20/11 pedia ~12)
     EXPECT_EQ(setCalibration(calibration, "folga_arco", "20"), CalibrationSet::Ok);
     EXPECT_EQ(setCalibration(calibration, "folga_arco", "60"), CalibrationSet::OutOfRange);
     EXPECT_EQ(setCalibration(calibration, "reta_continua", "0"), CalibrationSet::Ok);

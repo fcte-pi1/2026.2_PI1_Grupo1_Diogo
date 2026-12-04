@@ -6,8 +6,9 @@
 namespace micromouse::domain {
 namespace {
 
-// Eixo no centro da célula, parede no fim da célula SEGUINTE: a face do ToF fica a 84 + 180 - 85 = 179 mm.
-constexpr int kOneCellAhead = 179;
+// Eixo no centro da célula, parede no fim da célula SEGUINTE: com o ToF frontal a 100 mm do eixo (02/12), a face
+// fica a 84 + 180 - 100 = 164 mm.
+constexpr int kOneCellAhead = 164;
 
 TEST(WallPosition, OnTheNominalPositionThereIsNothingToFix) {
     const WallFix fix = wallPositionFix(Calibration{}, kOneCellAhead);
@@ -47,9 +48,9 @@ TEST(WallPosition, TheCorrectionIsCappedAtFifteenMillimetres) {
     EXPECT_NEAR(wallPositionFix(Calibration{}, kOneCellAhead - 44).correctionMm, -15.0, 1e-9);
 }
 
-// A parede duas células à frente também serve (359 mm).
+// A parede duas células à frente também serve (344 mm).
 TEST(WallPosition, ATwoCellWallWorksToo) {
-    const WallFix fix = wallPositionFix(Calibration{}, 359 + 20);
+    const WallFix fix = wallPositionFix(Calibration{}, 344 + 20);
     ASSERT_TRUE(fix.valid);
     EXPECT_EQ(fix.cellsAhead, 2);
     EXPECT_NEAR(fix.correctionMm, 10.0, 1e-9);
@@ -58,7 +59,8 @@ TEST(WallPosition, ATwoCellWallWorksToo) {
 // Entre duas posições esperadas, parede na própria célula, perto demais ou além do alcance útil: não é uma
 // medida de posição, e nada é corrigido.
 TEST(WallPosition, ReadingsThatAreNotAWallAtAnExpectedDistanceAreRejected) {
-    for (const int front : {0, 40, 100, 130, 250, 300, 450, 700}) {
+    // Janelas de 02/12: 164 +- 45 (119 a 209) e 344 +- 45 (299 a 389).
+    for (const int front : {0, 40, 100, 115, 250, 290, 450, 700}) {
         EXPECT_FALSE(wallPositionFix(Calibration{}, front).valid) << front;
     }
 }

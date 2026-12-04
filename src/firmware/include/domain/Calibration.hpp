@@ -13,17 +13,19 @@ namespace micromouse::domain {
 // em uso em 16/11: sem nenhum `calib`, o robô se comporta como antes.
 struct Calibration {
     // Corpo do robô, a partir do MEIO DO EIXO das rodas (mm). Entram na conta de onde o arco começa.
-    double axleToFrontMm{100.0};  // eixo_ate_frente: até o ponto mais à frente (23/11: valor da pista)
-    double frontWidthMm{112.0};  // largura_frente: com tudo que sobressai (23/11: valor da pista)
-    double axleToFrontTofMm{88.0};  // eixo_ate_tof_frente: face do ToF (23/11: valor da pista)
-    // CAD de 19/11 (assembly.step), validados na pista:
-    double widthWithWheelsMm{108.0};      // largura_com_rodas: pneus de y=33,8 a 54,0 (108,6 com cubo)
-    double sideTofToCenterMm{55.5};     // tof_lado_ao_centro: 84 - 50,5 = 33,5 mm na pista
-    double sideTofAheadOfAxleMm{59.15};   // tof_lado_a_frente_do_eixo: centro do módulo, x = 76,4
+    // 04/12: os seis padrões do corpo são as medidas gravadas no robô na apresentação de 02/12
+    // (robot-tests/resultados/calib_02_12_medidas.txt). Antes eram os valores de pista de 23/11
+    // (100 / 112 / 88 / 108 / 55,5 / 59,15).
+    double axleToFrontMm{102.0};  // eixo_ate_frente: até o ponto mais à frente
+    double frontWidthMm{100.0};  // largura_frente: com tudo que sobressai
+    double axleToFrontTofMm{100.0};  // eixo_ate_tof_frente: face do ToF frontal
+    double widthWithWheelsMm{107.0};      // largura_com_rodas: de fora de um pneu ao outro
+    double sideTofToCenterMm{45.0};     // tof_lado_ao_centro: 84 - 45 = 39 mm de leitura no centro
+    double sideTofAheadOfAxleMm{60.0};    // tof_lado_a_frente_do_eixo
     // Margem de cabo à frente do ToF frontal. NÃO existe cabo à frente do robô (operador, 19/11): só o
     // cabo vermelho e preto da bateria, que sai pela lateral esquerda. Padrão 0.
     double cableAheadMm{0.0};  // cabo_frente_mm
-    // 1 = frente do CAD (107,25 / 107,75), 0 = padrão de campo (87 / 85). Só registra a última
+    // 1 = frente do CAD (107,25 / 107,75), 0 = padrão de campo (102 / 100, de 02/12). Só registra a última
     // escolha: quem vale são eixo_ate_frente e eixo_ate_tof_frente.
     double presetCad{0.0};  // preset_cad
     // Giroscópio e curvas.

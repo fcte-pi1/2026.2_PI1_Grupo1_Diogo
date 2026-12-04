@@ -32,25 +32,26 @@ TEST(RobotParameters, QuarterTurnUsesWheelTrackAndCounts) {
     EXPECT_NEAR(pulsesForTurn(robot::kTurn, 90.0), 207.62, 0.01);
 }
 
-// Modelo do corpo a partir do CAD (assembly.step, 19/11). Eixo das rodas a 17,25 mm da traseira.
-TEST(RobotModel, DefaultsUseTheCadValuesValidatedInTheField) {
+// Padrões do corpo: as medidas gravadas no robô na apresentação de 02/12 (calib_02_12_medidas.txt).
+// Eixo das rodas a 17,25 mm da traseira (CAD, assembly.step, 19/11).
+TEST(RobotModel, DefaultsAreTheMeasurementsUsedInThePresentation) {
     const Calibration calibration;
-    EXPECT_DOUBLE_EQ(calibration.frontWidthMm, 101.0);        // faces dos ToF laterais
-    EXPECT_DOUBLE_EQ(calibration.widthWithWheelsMm, 108.0);   // pneus de y=33,8 a 54,0
-    EXPECT_DOUBLE_EQ(calibration.sideTofToCenterMm, 50.5);    // 84 - 50,5 = 33,5 na pista
-    EXPECT_DOUBLE_EQ(calibration.sideTofAheadOfAxleMm, 59.15);
-    // Frente: padrão de CAMPO até a medida de paquímetro (CAD: 107,25 chassi / 107,75 com ToF).
-    EXPECT_DOUBLE_EQ(calibration.axleToFrontMm, 87.0);
-    EXPECT_DOUBLE_EQ(calibration.axleToFrontTofMm, 85.0);
+    EXPECT_DOUBLE_EQ(calibration.frontWidthMm, 100.0);
+    EXPECT_DOUBLE_EQ(calibration.widthWithWheelsMm, 107.0);
+    EXPECT_DOUBLE_EQ(calibration.sideTofToCenterMm, 45.0);    // 84 - 45 = 39 no centro
+    EXPECT_DOUBLE_EQ(calibration.sideTofAheadOfAxleMm, 60.0);
+    // Frente medida em 02/12 (CAD: 107,25 chassi / 107,75 com ToF).
+    EXPECT_DOUBLE_EQ(calibration.axleToFrontMm, 102.0);
+    EXPECT_DOUBLE_EQ(calibration.axleToFrontTofMm, 100.0);
     EXPECT_DOUBLE_EQ(robot::kWheelTrackMm, 88.0);  // CAD: 87,8
     EXPECT_DOUBLE_EQ(robot::kWheelDiameterMm, 30.2);  // carrinho da protoboard, medido em 30/11
 }
 
 TEST(RobotModel, SideTofCenterMatchesTheCorridorAndTheCentringReading) {
     const Calibration calibration;
-    // Meio corredor (84) menos o ToF até o centro do robô = a leitura lateral no centro (33,5).
-    EXPECT_NEAR(robot::kCorridorWidthMm / 2.0 - calibration.sideTofToCenterMm, 33.5, 1e-9);
-    EXPECT_NEAR(robot::kWallCentering.centerMm, 33.5, 0.2);
+    // Meio corredor (84) menos o ToF até o centro do robô = a leitura lateral no centro (39, em 02/12).
+    EXPECT_NEAR(robot::kCorridorWidthMm / 2.0 - calibration.sideTofToCenterMm, 39.0, 1e-9);
+    EXPECT_NEAR(robot::kWallCentering.centerMm, 39.0, 0.2);
 }
 
 // Pegada <= 165 x 165 e folga lateral no corredor de 168 mm, com o padrão de campo e com o preset.
@@ -62,18 +63,18 @@ TEST(RobotModel, FootprintFitsTheLimitAndTheCorridor) {
         }
         EXPECT_LE(robot::footprintLengthMm(calibration), robot::kRobotLimitMm) << cad;
         EXPECT_LE(robot::footprintWidthMm(calibration), robot::kRobotLimitMm) << cad;
-        // Folga por lado com as rodas: (168 - 108) / 2 = 30 mm.
-        EXPECT_NEAR(robot::lateralClearanceMm(calibration), 30.0, 1e-9) << cad;
+        // Folga por lado com as rodas: (168 - 107) / 2 = 30,5 mm.
+        EXPECT_NEAR(robot::lateralClearanceMm(calibration), 30.5, 1e-9) << cad;
     }
 }
 
 // Não há cabo à frente do robô (operador, 19/11): só o cabo vermelho e preto da bateria, que sai pela
 // lateral esquerda e não entra neste modelo. A margem de cabo à frente é 0 e a pegada vai da traseira
-// do chassi (17,25) à frente de campo (87).
+// do chassi (17,25) à frente medida em 02/12 (102).
 TEST(RobotModel, ThereIsNoCableInFrontByDefault) {
     const Calibration calibration;
     EXPECT_DOUBLE_EQ(calibration.cableAheadMm, 0.0);
-    EXPECT_DOUBLE_EQ(robot::footprintLengthMm(calibration), robot::kAxleToRearMm + 87.0);
+    EXPECT_DOUBLE_EQ(robot::footprintLengthMm(calibration), robot::kAxleToRearMm + 102.0);
 }
 
 TEST(RobotModel, CableMarginIsPartOfTheFootprint) {
@@ -98,8 +99,8 @@ TEST(RobotModel, CadPresetSetsTheFrontAndCanBeUndone) {
     EXPECT_DOUBLE_EQ(calibration.axleToFrontMm, 107.25);
     EXPECT_DOUBLE_EQ(calibration.axleToFrontTofMm, 107.75);
     ASSERT_EQ(setCalibration(calibration, "preset_cad", "0"), CalibrationSet::Ok);
-    EXPECT_DOUBLE_EQ(calibration.axleToFrontMm, 87.0);
-    EXPECT_DOUBLE_EQ(calibration.axleToFrontTofMm, 85.0);
+    EXPECT_DOUBLE_EQ(calibration.axleToFrontMm, 102.0);
+    EXPECT_DOUBLE_EQ(calibration.axleToFrontTofMm, 100.0);
     // Um valor medido depois do preset vale mais que o preset.
     const CalibrationParse parsed =
         applyCalibration(calibration, "preset_cad=1 eixo_ate_frente=100");
@@ -108,9 +109,12 @@ TEST(RobotModel, CadPresetSetsTheFrontAndCanBeUndone) {
     EXPECT_DOUBLE_EQ(calibration.axleToFrontTofMm, 107.75);
 }
 
-// Aviso de boot: campo e CAD divergem na frente por mais de 10 mm (hoje 20,25 mm).
+// Aviso de boot: campo e CAD divergem na frente por mais de 10 mm. Com as medidas de 02/12 a diferença é de
+// 5,25 / 7,75 mm, sem aviso; com a frente de campo antiga (87 / 85) era de 20,25 mm.
 TEST(RobotModel, WarnsWhenFieldAndCadFrontDisagreeByMoreThanTenMillimetres) {
     Calibration calibration;
+    EXPECT_FALSE(bodyConflictsWithCad(calibration));
+    ASSERT_EQ(applyCalibration(calibration, "eixo_ate_frente=87 eixo_ate_tof_frente=85").rejected, 0);
     EXPECT_GT(bodyVsCadGapMm(calibration), 10.0);
     EXPECT_TRUE(bodyConflictsWithCad(calibration));
     ASSERT_EQ(setCalibration(calibration, "preset_cad", "1"), CalibrationSet::Ok);

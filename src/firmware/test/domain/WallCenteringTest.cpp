@@ -59,10 +59,10 @@ TEST(WallCentering, SignMatchesTheStraightMove) {
     EXPECT_GT(out.rightVolts, out.leftVolts);
 }
 
-// Valores do robô: o termo máximo fica em poucos mm de diferença entre as rodas (~4 graus de rumo),
-// e só a parede da própria célula entra.
+// Valores do robô: o termo máximo fica em poucos mm de diferença entre as rodas, e só a parede da própria
+// célula entra. 04/12: com o teto de 02/12 (35 pulsos) são ~11,7 mm; nos logs de 30/11 a correção vivia nele.
 TEST(WallCentering, RobotConfigStaysSmall) {
-    EXPECT_LT(robot::kWallCentering.maxPulses * controller::robot::kMmPerPulse, 7.0);
+    EXPECT_LT(robot::kWallCentering.maxPulses * controller::robot::kMmPerPulse, 12.0);
     EXPECT_LE(robot::kWallCentering.useBelowMm, 90.0);
 }
 
@@ -74,7 +74,7 @@ TEST(WallCenteringConfigFromCalibration, DefaultsMatchTheConstantsInUse) {
     const WallCenteringConfig config = robot::wallCenteringConfig(c);
     EXPECT_DOUBLE_EQ(config.gainPulsesPerMm, robot::kWallCentering.gainPulsesPerMm);
     EXPECT_DOUBLE_EQ(config.maxPulses, robot::kWallCentering.maxPulses);
-    EXPECT_NEAR(config.centerMm, 33.5, 0.2);
+    EXPECT_NEAR(config.centerMm, 39.0, 0.2);  // 84 - 45
 }
 
 TEST(WallCenteringConfigFromCalibration, StrongerGainAndCapCorrectALargerOffset) {
@@ -83,9 +83,10 @@ TEST(WallCenteringConfigFromCalibration, StrongerGainAndCapCorrectALargerOffset)
     c.wallGainPulsesPerMm = 2.0;
     c.wallMaxPulses = 60.0;
     const WallCenteringConfig config = robot::wallCenteringConfig(c);
-    EXPECT_NEAR(config.centerMm, 24.5, 1e-9);
+    EXPECT_NEAR(config.centerMm, 30.0, 1e-9);  // 75 - 45
     const LateralPose pose{true, 25.0, false};  // 25 mm para a direita
-    const double weak = lateralCorrectionPulses(pose, robot::kWallCentering);
+    const WallCenteringConfig of0911{33.6, 70.0, 0.8, 16.0};  // os de 09/11
+    const double weak = lateralCorrectionPulses(pose, of0911);
     const double strong = lateralCorrectionPulses(pose, config);
     EXPECT_NEAR(weak, 16.0, 1e-9);     // o teto de antes
     EXPECT_NEAR(strong, 50.0, 1e-9);   // 2,0 x 25

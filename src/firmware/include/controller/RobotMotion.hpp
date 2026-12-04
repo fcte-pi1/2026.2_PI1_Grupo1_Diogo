@@ -70,6 +70,7 @@ inline constexpr StraightMoveConfig kStraightMove{
 //
 // 19/11 (à tarde), FREIO SUAVE: 180 °/s (80%) e 562,5 °/s² (50%); o freio cai junto com a velocidade:
 // 8,1 (10,1 x 0,8). PROPOSTA A CONFIRMAR (`calib freio_pivo`).
+// Em execução o freio vem sempre do `calib freio_pivo` (padrão 4,0 desde 23/11); o 8,1 fica como o perfil das simulações.
 inline constexpr PivotMoveConfig kPivotMove{
     {180.0, 562.5}, kWheelLoop, domain::robot::kWheelTrackMm, 0.5, 8.1, 60.0, 45.0};
 
@@ -111,7 +112,8 @@ inline constexpr double kArcStartSetbackMm = 75.0;
 // da frente que o centro (C9 em B2, 3 de 3 curvas). Com 20 mm o arco começa a ~98 mm. A folga da
 // quina fica menor: se a quina da frente prender na parede (arco travado por volta de 52-56 graus),
 // volte para 27.
-inline constexpr double kArcFrontClearanceMm = 20.0;
+// 04/12: 18 mm, o padrão do `calib folga_arco` em uso desde 23/11.
+inline constexpr double kArcFrontClearanceMm = 18.0;
 inline constexpr double kArcStartFrontMm =
     domain::arcStartFrontMm(domain::robot::kBody, kArcSetbackMm, kArcFrontClearanceMm);
 // Até onde a leitura do frontal vale como "parede à frente" para posicionar o arco: só a parede
@@ -214,7 +216,8 @@ inline constexpr double kWallOffsetMaxRateMmPerS = 20.0;
 // 4 arcos seguidos somaram 360,9° no giroscópio e o robô girou ~390° de verdade (passou "1 hora"
 // num relógio). O chip responde WHO_AM_I=0x72 (o MPU-6050 original responde 0x68): provável clone,
 // com sensibilidade diferente da do manual. Refinar repetindo os 4 arcos.
-inline constexpr double kGyroScaleCorrection = 1.08;
+// 04/12: 1,0, o padrão do `calib escala_giro`. No robô da protoboard, conferido em 30/11: -360,3° numa volta de 360°.
+inline constexpr double kGyroScaleCorrection = 1.0;
 // Arco: termina 7,5° antes do alvo. Medido em 16/11 no chão (B5d/B5e, 3 vezes de cada lado): com 2°
 // ele freava aos ~88,2° e parava em 94,7° (direita) e 95,2° (esquerda), ~6,5-7° de inércia na
 // escala antiga do giroscópio (~7,3° com a correção de escala acima).

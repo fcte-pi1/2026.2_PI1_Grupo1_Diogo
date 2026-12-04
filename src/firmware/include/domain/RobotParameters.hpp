@@ -28,10 +28,13 @@ inline constexpr double kWheelTrackMm = 88.0;  // bitola: valor de projeto, a me
 // 19/11: largura da frente = 101 (faces dos ToF laterais, CAD), metade 50,5. A frente fica no padrão
 // de CAMPO (87 do eixo até o chassi, 85 até a face do ToF; A2: parede-eixo 127 menos F=42) até a medida
 // de paquímetro: o CAD diz 107,25 / 107,75 e o .3mf impresso 102,25 (preset_cad do `calib`).
+//
+// 04/12: o padrão de campo passa a ser o corpo medido e gravado no robô na apresentação de 02/12
+// (robot-tests/resultados/calib_02_12_medidas.txt), o mesmo dos padrões do `calib`.
 inline constexpr BodyGeometry kBody{
-    87.0,  // axleToFrontMm: do centro do eixo até o ponto mais à frente do chassi
-    50.5,  // halfWidthMm: metade da largura do chassi na parte da frente
-    85.0,  // axleToFrontTofMm: do centro do eixo até a face do ToF frontal
+    102.0,  // axleToFrontMm: do centro do eixo até o ponto mais à frente do chassi
+    50.0,   // halfWidthMm: metade da largura do chassi na parte da frente
+    100.0,  // axleToFrontTofMm: do centro do eixo até a face do ToF frontal
 };
 
 // Do CAD (assembly.step, 19/11), origem na traseira do chassi, eixo das rodas em x = 17,25 mm.
@@ -64,7 +67,8 @@ inline constexpr WheelStallConfig kWheelStall{120, 0.20};
 //   em pulsos e o adaptador o converte em mm de diferença entre as rodas (controller::StraightMove):
 //   10 mm fora do centro = 8 pulsos (~3 mm, ~2 graus de rumo); no máximo 16 pulsos (~6 mm). Com o
 //   ganho antigo (0,25 pulso/mm, ~0,9 mm por 10 mm) o robô saía de A4 encostado na parede.
-inline constexpr WallCenteringConfig kWallCentering{33.6, 70.0, 0.8, 16.0};
+// - 04/12: alinhado aos padrões do `calib` de 02/12: centro 84 - 45 = 39 mm, ganho 3 e teto 35 pulsos.
+inline constexpr WallCenteringConfig kWallCentering{39.0, 70.0, 3.0, 35.0};
 // Estimativa de pose lateral (19/11): acima deste rumo ela desliga e a reta fica só com os encoders e
 // o giroscópio. PROPOSTA A CONFIRMAR: as retas boas de 16/11 giraram até 2,1 graus (log_robo.txt) e a
 // reta falha com "rumo perdido" a 10; 5 fica no meio.
