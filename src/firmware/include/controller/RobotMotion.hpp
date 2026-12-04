@@ -119,7 +119,11 @@ inline constexpr double kArcStartFrontMm =
 // lê 208-250 mm (A3 e B4 em 09/11). Com o limite antigo de 250, uma curva numa célula de frente
 // aberta e parede na célula seguinte (C3 virado para D3, na pista de 09/11) virava um "avanco antes
 // da curva" de ~120 mm para dentro da célula seguinte, e o arco começava no lugar errado.
-inline constexpr double kArcFrontWallMaxMm = 150.0;
+// 02/12 (labirinto oficial, C3 virado para D3): de 150 para 125. O ToF frontal deste robô fica 100 mm à
+// frente do eixo; 20 mm além do centro, a parede do fim da célula SEGUINTE leu 149 mm, passou por parede
+// desta célula, o robô avançou 45 mm antes do arco e entrou no beco ao lado (D2) em vez de C2. A parede
+// desta célula lê até ~108 mm (depois do recuo); a da seguinte, 170 mm com o eixo no centro.
+inline constexpr double kArcFrontWallMaxMm = 125.0;
 // Depois do recuo (ou avanço), o frontal é lido de novo com o robô parado, e a posição é corrigida
 // uma vez se o erro passar de 5 mm (no máximo 40 mm). A primeira leitura é feita a 27-39 mm da
 // parede (A2 em 09/11), perto do alcance mínimo do sensor, e o recuo é medido só pelos encoders;

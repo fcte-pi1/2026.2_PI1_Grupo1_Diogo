@@ -1,5 +1,8 @@
 #pragma once
 
+#include <algorithm>
+#include <cmath>
+
 #include "domain/Calibration.hpp"
 
 namespace micromouse::domain {
@@ -57,6 +60,24 @@ inline constexpr double kArcStallFrontWallMaxDeg = 52.0;
     const double angle = stalledAngleDeg < 0.0 ? -stalledAngleDeg : stalledAngleDeg;
     return angle < kArcStallFrontWallMaxDeg ? kArcRetryShiftMm : -kArcRetryShiftMm;
 }
+
+// Quanto o eixo fica à frente do centro da célula, no rumo NOVO, ao fim de um arco (02/12). O firmware
+// supunha o raio nominal (90 mm), mas a roda de dentro é arrastada e o arco real sai mais aberto: pelos
+// encoders, o raio médio foi de 102 a 112 mm (01 e 02/12), e a reta seguinte parava 10 a 30 mm além do
+// centro. Aqui o avanço sai do caminho medido: raio = caminho médio das rodas / ângulo girado, e o avanço
+// no rumo novo é raio x (1 - cos ângulo). Nunca menos que o nominal, e no máximo `maxExtraMm` a mais (roda
+// patinando conta caminho que o robô não andou). Arco incompleto (< 80 graus) ou sem medida: o nominal.
+[[nodiscard]] inline double arcExitAheadMm(double wheelTravelMm, double turnedDeg, double nominalMm,
+                                           double maxExtraMm) noexcept {
+    const double angle = turnedDeg < 0.0 ? -turnedDeg : turnedDeg;
+    if (!(angle >= 80.0) || !(angle <= 100.0) || !(wheelTravelMm > 0.0)) {
+        return nominalMm;
+    }
+    const double radians = angle * 3.14159265358979323846 / 180.0;
+    const double ahead = wheelTravelMm / radians * (1.0 - std::cos(radians));
+    return std::clamp(ahead, nominalMm, nominalMm + maxExtraMm);
+}
+inline constexpr double kArcExitMaxExtraMm = 25.0;
 
 // Onde o plano do firmware coloca o início do arco em relação ao ponto nominal (mm, longitudinal): o eixo fica a
 // (raio do canto de fora + folga) da parede da frente. Com `clearance` em mm.

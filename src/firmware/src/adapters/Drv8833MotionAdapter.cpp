@@ -1207,8 +1207,13 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
                 domain::LateralPose aimed = pose;
                 aimed.rightOffsetMm -= centeringTargetRightMm_ + calibration_.lateralAimRightMm +
                                        (afterLeftTurn_ ? calibration_.afterLeftAimRightMm : 0.0);  // mira fora do centro (recuo da curva e cabo)
-                wallMm = domain::lateralCorrectionPulses(aimed, domain::robot::wallCenteringConfig(calibration_)) *
-                         controller::robot::kMmPerPulse;
+                // Na ré (02/12) a parede não corrige: os ToF laterais ficam ~60 mm à frente do eixo, ATRÁS no
+                // sentido do movimento, e cada correção torce o corpo em vez de levá-lo ao centro (a ré inclinava
+                // 3 a 10 graus com o eixo a 1,5 mm do centro). Na ré quem segura o robô é o rumo, abaixo.
+                wallMm = sign > 0.0 ? domain::lateralCorrectionPulses(
+                                          aimed, domain::robot::wallCenteringConfig(calibration_)) *
+                                          controller::robot::kMmPerPulse
+                                    : 0.0;
             }
         }
 
@@ -1288,13 +1293,13 @@ void Drv8833MotionAdapter::straight(double distanceMm, const char* name, bool ce
         }
 
         // Rumo pelo giroscópio (`calib ganho_rumo`, 0 = desligado): o robô girado para a esquerda
-        // (ângulo positivo) recebe uma correção para a direita, e vice-versa. Só para a frente; o
-        // limite impede que uma leitura ruim torça o robô.
+        // (ângulo positivo) recebe uma correção para a direita, e vice-versa. O limite impede que uma
+        // leitura ruim torça o robô. Na ré (02/12) também: as rodas são medidas como se andassem para a
+        // frente e só a tensão inverte, então a mesma diferença entre as rodas gira o corpo para o lado
+        // oposto, e o sinal da correção inverte junto (`sign`).
         const double headingMm =
-            sign > 0.0 ? std::clamp(-calibration_.headingGain * (headingResidualDeg_ + headingDeg),
-                                    -calibration_.headingHoldMaxMm,
-                                    calibration_.headingHoldMaxMm)
-                       : 0.0;
+            std::clamp(-sign * calibration_.headingGain * (headingResidualDeg_ + headingDeg),
+                       -calibration_.headingHoldMaxMm, calibration_.headingHoldMaxMm);
         const controller::StraightMove::Output out =
             move.step(dt, leftMm, rightMm, leftSpeedMmS, rightSpeedMmS,
                       wallFilter.step(wallMm, dt) + headingMm);
@@ -1834,10 +1839,19 @@ void Drv8833MotionAdapter::arcTurn(controller::PivotMove::Direction direction) {
 #endif
         pivot(90.0, direction, arcConfig());
     }
+    // Caminho e ângulo do ARCO, antes do ajuste fino (que zera os encoders e sobrescreve os dois).
+    const double arcTravelMm = 0.5 * (mmFromPulses(endLeftCount_) + mmFromPulses(endRightCount_));
+    const double arcTurnedDeg = lastTurnDeg_;
     trimArc(direction);
     if (lastMoveOk_) {
-        // O arco de raio kArcSetbackMm leva o robô meia célula à frente na nova direção.
-        aheadMm_ = controller::robot::kArcSetbackMm;
+        // O arco leva o robô à frente na nova direção: meia célula no nominal, mais o que o arco real abriu
+        // (domain::arcExitAheadMm, pelo caminho medido das rodas). A reta seguinte anda só o que falta.
+        aheadMm_ = domain::arcExitAheadMm(arcTravelMm, arcTurnedDeg, controller::robot::kArcSetbackMm,
+                                          domain::kArcExitMaxExtraMm);
+#if CONFIG_RATO_LOG_RETA
+        ESP_LOGI("curva", "saida do arco: rodas andaram %.0f mm em %.1f graus, eixo %.0f mm a frente do centro (nominal %.0f)",
+                 arcTravelMm, arcTurnedDeg, aheadMm_, controller::robot::kArcSetbackMm);
+#endif
     }
 }
 

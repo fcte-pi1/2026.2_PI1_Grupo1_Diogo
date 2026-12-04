@@ -74,6 +74,19 @@ private:
     StepReport report_{};
     bool continuous_{false};           // reta contínua (20/11): várias células num movimento só
     int maxRunCells_{kDefaultMaxRunCells};
+    // Lados lidos ANDANDO na célula em que o trecho parou (02/12). Parado no centro, os ToF laterais ficam
+    // ~59 mm à frente do eixo, a ~25 mm do poste da célula seguinte: se o robô parar um pouco além do
+    // centro, eles leem a parede (ou o poste) da vizinha, e a leitura parada fechava no mapa uma passagem
+    // que a leitura andando, feita com os sensores sobre o centro, tinha visto aberta (C3 em 02/12: o
+    // robô seguiu reto para D3 em vez de virar para C2). Enquanto o robô estiver nessa célula, virado
+    // para o mesmo lado, valem os lados da leitura andando.
+    struct MovingSides {
+        Position cell{};
+        Direction heading{};
+        ports::WallsAhead sense{};
+    };
+    std::optional<MovingSides> movingSides_{};
+    [[nodiscard]] ports::WallsAhead keepMovingSides(ports::WallsAhead wall) const;
     void senseAndRecord();
     void recordSense(const ports::WallsAhead& wall);
     // Quantas células à frente o trecho pode ter: até a borda, uma parede conhecida ou o limite.

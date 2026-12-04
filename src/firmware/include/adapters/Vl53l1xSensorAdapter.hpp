@@ -74,7 +74,7 @@ public:
     // 140 mm (10/11). Com o robô no centro, a parede da própria célula leu 38-87 mm e a do fim da
     // célula seguinte 208-250 mm (09/11): com os 90 mm de antes, uma parada 1 cm antes do centro já
     // fazia a parede da frente "sumir". 140 fica no meio das duas faixas. A CALIBRAR na pista.
-    explicit Vl53l1xSensorAdapter(double wallThresholdMm = 90.0, double frontThresholdMm = 140.0);
+    explicit Vl53l1xSensorAdapter(double wallThresholdMm = 90.0, double frontThresholdMm = 125.0);  // 02/12: de 140; ver kArcFrontWallMaxMm
     [[nodiscard]] double sideThresholdMm() const noexcept { return thresholdMm_; }
     [[nodiscard]] double frontThresholdMm() const noexcept { return frontThresholdMm_; }
     // Nome curto do estado da última medida de um lado ("ok", "sigma", "wrap", "nenhum"...).

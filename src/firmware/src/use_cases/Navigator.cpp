@@ -77,7 +77,23 @@ bool Navigator::confirmArrival() {
     return outsideOpenings_ == afterFirst;
 }
 
-void Navigator::senseAndRecord() { recordSense(sensor_.sense()); }
+void Navigator::senseAndRecord() { recordSense(keepMovingSides(sensor_.sense())); }
+
+ports::WallsAhead Navigator::keepMovingSides(ports::WallsAhead wall) const {
+    if (!movingSides_ || !(movingSides_->cell == position_) || movingSides_->heading != heading_) {
+        return wall;
+    }
+    const ports::WallsAhead& moving = movingSides_->sense;
+    if (!moving.leftUnknown) {
+        wall.left = moving.left;
+        wall.leftUnknown = false;
+    }
+    if (!moving.rightUnknown) {
+        wall.right = moving.right;
+        wall.rightUnknown = false;
+    }
+    return wall;
+}
 
 void Navigator::recordSense(const ports::WallsAhead& wall) {
     lastSense_ = wall;
@@ -282,7 +298,9 @@ bool Navigator::continueRunPast(Position start, int cellIndex, int maxCells, dou
     // A célula que está chegando passa a ser a posição do Navigator: as paredes lidas andando são dela.
     position_ = {start.row + rowDelta(heading_) * cellIndex, start.column + colDelta(heading_) * cellIndex};
     entrySide_ = opposite(heading_);
-    recordSense(sensor_.senseMoving(axleBehindCenterMm));
+    const ports::WallsAhead moving = sensor_.senseMoving(axleBehindCenterMm);
+    movingSides_ = MovingSides{position_, heading_, moving};
+    recordSense(moving);
     if (cellIndex >= maxCells || reachedGoal()) {
         return false;
     }

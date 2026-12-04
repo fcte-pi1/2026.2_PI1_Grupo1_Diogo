@@ -103,4 +103,29 @@ TEST(ArcClearance, TheRetryMovesTheStartAwayFromTheWallThatWasHit) {
 }
 
 }  // namespace
+// 02/12: o avanço depois do arco sai do caminho medido das rodas, não do raio nominal.
+TEST(ArcExitAhead, TheNominalArcGivesTheNominalAdvance) {
+    const double travel = 90.0 * 3.14159265358979323846 / 2.0;  // quarto de círculo de raio 90
+    EXPECT_NEAR(arcExitAheadMm(travel, 90.0, 90.0, 25.0), 90.0, 1e-9);
+    EXPECT_NEAR(arcExitAheadMm(travel, -90.0, 90.0, 25.0), 90.0, 1e-9);  // o sinal do giro não importa
+}
+
+TEST(ArcExitAhead, AWiderMeasuredArcEndsFurtherAhead) {
+    // 02/12, arco à esquerda: rodas 95 e 222 mm, 89,1 graus -> raio ~102 mm.
+    const double ahead = arcExitAheadMm(0.5 * (95.0 + 222.0), 89.1, 90.0, 25.0);
+    EXPECT_GT(ahead, 98.0);
+    EXPECT_LT(ahead, 104.0);
+}
+
+TEST(ArcExitAhead, IsNeverBelowTheNominalAndIsCapped) {
+    EXPECT_DOUBLE_EQ(arcExitAheadMm(100.0, 90.0, 90.0, 25.0), 90.0);   // arco "mais fechado": fica o nominal
+    EXPECT_DOUBLE_EQ(arcExitAheadMm(400.0, 90.0, 90.0, 25.0), 115.0);  // rodas patinando: teto
+}
+
+TEST(ArcExitAhead, AnIncompleteArcOrNoMeasureKeepsTheNominal) {
+    EXPECT_DOUBLE_EQ(arcExitAheadMm(160.0, 58.0, 90.0, 25.0), 90.0);
+    EXPECT_DOUBLE_EQ(arcExitAheadMm(0.0, 90.0, 90.0, 25.0), 90.0);
+}
+
+
 }  // namespace micromouse::domain

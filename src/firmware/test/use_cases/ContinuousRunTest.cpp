@@ -161,7 +161,72 @@ TEST(ContinuousRun, TheNavigatorSensesWhileMovingWithTheAxleOffsetTheMotionGives
     EXPECT_EQ(known.getWall({0, 2}, Direction::South), Wall::Open);
 }
 
-// O limite de células por trecho segura um movimento muito longo (8 por padrão).
+// 02/12, C3 do labirinto oficial: o trecho para no centro da célula da curva, mas o robô fica um pouco
+// além dele, e os ToF laterais (59 mm à frente do eixo) passam a ler a parede da célula SEGUINTE. A
+// leitura parada dizia "parede" no lado em que a leitura andando, com os sensores sobre o centro, tinha
+// visto a passagem; o mapa fechava a passagem e o robô seguia reto. Vale a leitura andando.
+class OvershootingRobot final : public ports::ISensorPort, public ports::IMotionPort {
+public:
+    OvershootingRobot(const MazeMap& truth, Position start, Direction heading)
+        : robot_(truth, start, heading) {}
+    [[nodiscard]] ports::WallsAhead sense() const override {
+        ports::WallsAhead walls = robot_.sense();
+        if (stoppedPastCenter) {
+            walls.left = true;  // a parede da célula seguinte, vista de onde o robô parou
+        }
+        return walls;
+    }
+    [[nodiscard]] ports::WallsAhead senseMoving(double) const override { return robot_.sense(); }
+    void advanceCell() override {
+        robot_.advanceCell();
+        stoppedPastCenter = false;
+    }
+    int advanceCells(int maxCells, ports::IStraightRunObserver& observer) override {
+        int moved = 0;
+        while (moved < maxCells) {
+            robot_.advanceCell();
+            ++moved;
+            if (moved >= maxCells || !observer.continuePast(moved, 59.15)) break;
+        }
+        stoppedPastCenter = moved < maxCells;  // parou numa célula do meio do trecho, sem parede à frente
+        return moved;
+    }
+    void reverseCell() override { robot_.reverseCell(); }
+    void turnLeft() override { robot_.turnLeft(); stoppedPastCenter = false; }
+    void turnRight() override { robot_.turnRight(); stoppedPastCenter = false; }
+    void turnAround() override { robot_.turnAround(); }
+
+    bool stoppedPastCenter{false};
+
+private:
+    SimulatedRobot robot_;
+};
+
+TEST(ContinuousRun, AStandingReadingDoesNotCloseASideSeenOpenWhileMoving) {
+    // Corredor para o sul pela coluna 0; em (2,0) a passagem para o objetivo é à ESQUERDA (leste), e o
+    // corredor ainda segue reto até (3,0).
+    MazeMap truth(4, 4);
+    truth.initKnownPerimeter();
+    truth.setWall({0, 0}, Direction::East, Wall::Present);
+    truth.setWall({1, 0}, Direction::East, Wall::Present);
+    truth.setWall({3, 0}, Direction::East, Wall::Present);
+    MazeMap known(4, 4);
+    known.initKnownPerimeter();
+    OvershootingRobot robot(truth, {0, 0}, Direction::South);
+    Navigator navigator(known, robot, robot, {0, 0}, Direction::South, {{2, 3}});
+    navigator.setContinuousRuns(true);
+
+    navigator.step();  // desce até (2,0) e para lá: o caminho vira
+    ASSERT_EQ(navigator.getPosition(), (Position{2, 0}));
+    ASSERT_TRUE(robot.stoppedPastCenter);
+
+    navigator.step();  // sente parado (o ToF esquerdo vê a parede da célula seguinte) e decide
+    EXPECT_EQ(known.getWall({2, 0}, Direction::East), Wall::Open);
+    EXPECT_EQ(navigator.lastStep().action, StepAction::TurnLeft);
+    EXPECT_EQ(navigator.getPosition().row, 2);
+    EXPECT_GE(navigator.getPosition().column, 1);
+}
+
 TEST(ContinuousRun, ARunIsCappedAtTheConfiguredLength) {
     MazeMap truth(4, 16);
     truth.initKnownPerimeter();
