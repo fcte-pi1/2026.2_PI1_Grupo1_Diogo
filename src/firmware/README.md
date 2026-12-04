@@ -18,10 +18,12 @@ Testes no PC (rede de segurança - rode sempre):
 ```bash
 cmake --preset debug
 cmake --build --preset debug
-ctest --preset debug          # 386 testes
+ctest --preset debug
 ```
 
-Firmware na placa (com o ESP-IDF v5.x instalado e ativado):
+Em 04/12/2026 são 446 testes: 417 passam e 29 falham. As 29 falhas são conhecidas: são testes que ainda esperam os padrões antigos do calib (commit `709ab32`) e precisam ser revistos.
+
+Firmware na placa (com o ESP-IDF v5.3 instalado e ativado):
 
 ```bash
 . ~/esp/esp-idf/export.sh
@@ -30,6 +32,33 @@ idf.py -C esp32 set-target esp32s3 # 1ª vez
 idf.py -C esp32 build
 idf.py -C esp32 -p /dev/ttyACM0 flash monitor
 ```
+
+Sem o ESP-IDF instalado, o build também roda pela imagem oficial:
+
+```bash
+docker run --rm -v "$PWD":/project -w /project espressif/idf:v5.3.3 idf.py -C esp32 build
+```
+
+> [!WARNING]
+> Grave o firmware só com a bateria desligada e o USB ligado. Os motores só andam com a bateria.
+
+### Opções de build (`idf.py -C esp32 menuconfig`, menu "Rato Borrachudo")
+
+| Opção | Para que serve |
+|:--|:--|
+| `RATO_PROTOBOARD` | Mapa de pinos da montagem em protoboard (a usada nos testes de pista) |
+| `RATO_BANCADA` | Bancada sem motores, com o movimento simulado |
+| `RATO_FIOS_MOTORES_TROCADOS` | Robô montado com os fios dos motores trocados em relação ao esquemático |
+| `RATO_LOG_RETA` | Manda pelo BLE o log de diagnóstico das retas e curvas, e aceita comandos de teste |
+| `RATO_CENTRALIZAR_PAREDES`, `RATO_SLOW_DECAY` | Centralização pelas paredes laterais e modo de decaimento do driver |
+
+A calibração do robô (medidas do corpo, ganhos, limites) fica na memória da placa (NVS) e muda pelo comando `calib`, sem regravar o firmware.
+
+## Ponte e testes de pista
+
+- [`bridge/`](bridge/README.md): ponte BLE → WebSocket, em Python. Roda no notebook e repassa a telemetria ao backend.
+- [`robot-tests/`](robot-tests/): roteiro dos testes no robô real. `python ponte.py` mantém a conexão Bluetooth, e `--ws ws://localhost:8080/ws/telemetria` espelha a corrida no painel. `python t.py` manda os comandos (`corrida`, `reiniciar`, `calib`, `tof`, `diag`...) e guarda os logs e as métricas de cada corrida em `robot-tests/resultados/`.
+- [`LOGS_E_MEDIDAS.md`](LOGS_E_MEDIDAS.md): como ler o log `reta:`, `curva:` e `nav:`. [`MEDICOES.md`](MEDICOES.md): as medidas feitas no robô.
 
 ## Estrutura (arquitetura limpa, de dentro para fora)
 
