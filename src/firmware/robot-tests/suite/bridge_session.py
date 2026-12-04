@@ -164,8 +164,21 @@ def _use_utf8_console() -> None:
             stream.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 
 
+def echo_telemetry_to_output(bridge: ModuleType) -> None:
+    """Com --ws a ponte entrega a telemetria à fila do backend e não imprime as linhas `[rx]`; sem
+    elas o telemetria.jsonl e o boot do estado.txt (que o t.py usa) parariam de ser atualizados.
+    Aqui cada linha volta a sair como `[rx] ...` antes de entrar na fila."""
+    original = bridge.Outbox.receive
+
+    def receive(self, line: str) -> None:
+        print(f"{TELEMETRY_PREFIX}{line}")
+        original(self, line)
+
+    bridge.Outbox.receive = receive
+
+
 def run_bridge(bridge_dir_option: str | None, robot_name: str | None,
-               workspace: Workspace | None = None) -> None:
+               workspace: Workspace | None = None, ws_url: str | None = None) -> None:
     workspace = workspace or Workspace()
     workspace.ensure_results_dir()
     _use_utf8_console()
@@ -173,14 +186,18 @@ def run_bridge(bridge_dir_option: str | None, robot_name: str | None,
     bridge = load_bridge_module(bridge_dir)
 
     bridge._read_command_lines = CommandFileTail()  # comandos vêm do comandos.txt, não de um FIFO
+    if ws_url:
+        echo_telemetry_to_output(bridge)
     state = ConnectionStateFile(workspace.bridge_state)
     sys.stdout = BridgeOutputRecorder(sys.stdout, workspace, state)
     print(f"[ponte] bridge: {bridge_dir}")
     print(f"[ponte] resultados em: {workspace.results}")
+    if ws_url:
+        print(f"[ponte] telemetria também vai para o backend: {ws_url}")
     print("[ponte] deixe esta janela aberta. Em outra janela, use: python t.py")
     sys.argv = [
         f"{BRIDGE_MODULE}.py",
-        "--print-only",
+        *(["--ws", ws_url] if ws_url else ["--print-only"]),
         "--log-robo", str(workspace.robot_log),
         "--comandos", str(workspace.commands),
     ] + (["--name", robot_name] if robot_name else [])
