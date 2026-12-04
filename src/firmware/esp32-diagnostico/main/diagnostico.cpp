@@ -25,6 +25,7 @@
 #include "adapters/Mpu6050.hpp"
 #include "adapters/Vl53l1xSensorAdapter.hpp"
 #include "domain/ImuIdentity.hpp"
+#include "domain/SoftStart.hpp"
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "esp_chip_info.h"
@@ -51,7 +52,6 @@ constexpr uint16_t kAddrTofRight = 0x32;
 constexpr uint16_t kAddrIna219 = 0x40;
 constexpr uint16_t kAddrMpu6050 = 0x68;
 constexpr int kProbeTimeoutMs = 50;
-constexpr int kStubMm = 9999;  // valor do stub do Vl53l1xSensorAdapter
 // Potência até a qual os N20 (6 V) ficam na tensão nominal com a bateria 2S cheia (8,4 V).
 constexpr double kPotenciaNominal = 0.7;
 
@@ -240,20 +240,43 @@ int cmdTof(int argc, char** argv) {
     long samples = 0;
     if (!optionalLong(argc, argv, 1, 1, 1000, 20, samples)) return 1;
     ensureSensor();
-    std::printf("esquerdo  frontal  direito (mm)  paredes E/F/D\n");
-    for (long i = 0; i < samples; ++i) {
-        const int left = gSensor.rangeLeftMm();
-        const int front = gSensor.rangeFrontMm();
-        const int right = gSensor.rangeRightMm();
-        if (i == 0 && left == kStubMm && front == kStubMm && right == kStubMm) {
-            std::printf("Atenção: as leituras estão em STUB (9999). O driver do VL53L1X ainda "
-                        "não foi implementado em Vl53l1xSensorAdapter.cpp. Use `tof xshut` "
-                        "para testar a fiação.\n");
+    using Side = adapters::Vl53l1xSensorAdapter::Side;
+    if (!gSensor.allReady()) {
+        std::printf("Atenção: sensor(es) que não iniciaram:%s%s%s. Rode `tof xshut` para testar a "
+                    "fiação de cada um.\n",
+                    gSensor.ready(Side::Left) ? "" : " esquerdo",
+                    gSensor.ready(Side::Front) ? "" : " frontal",
+                    gSensor.ready(Side::Right) ? "" : " direito");
+        if (!gSensor.ready(Side::Left) && !gSensor.ready(Side::Front) &&
+            !gSensor.ready(Side::Right)) {
             return 1;
         }
+    }
+    std::printf("esquerdo  frontal  direito (mm)  paredes E/F/D   (%d = nada ao alcance; "
+                "FALHA = sensor não respondeu, conta como parede; ? = medida incerta, "
+                "parede se < 2x o limiar; S = parede, - = livre)\n",
+                adapters::Vl53l1xSensorAdapter::kNoReadingMm);
+    auto column = [](const adapters::Vl53l1xSensorAdapter::Reading& reading, char* out,
+                     size_t size) {
+        if (reading.kind == drivers::ReadingKind::Fault) {
+            std::snprintf(out, size, "%8s", "FALHA");
+        } else if (reading.kind == drivers::ReadingKind::Uncertain) {
+            std::snprintf(out, size, "%7d?", reading.mm);
+        } else {
+            std::snprintf(out, size, "%8d", reading.mm);
+        }
+    };
+    for (long i = 0; i < samples; ++i) {
+        // sense() espera uma medida nova dos três; depois, a distância de cada um.
         const ports::WallsAhead walls = gSensor.sense();
-        std::printf("%8d %8d %8d       %c/%c/%c\n", left, front, right, walls.left ? 'S' : '-',
-                    walls.front ? 'S' : '-', walls.right ? 'S' : '-');
+        char left[12];
+        char front[12];
+        char right[12];
+        column(gSensor.reading(Side::Left), left, sizeof left);
+        column(gSensor.reading(Side::Front), front, sizeof front);
+        column(gSensor.reading(Side::Right), right, sizeof right);
+        std::printf("%s %s %s       %c/%c/%c   %s\n", left, front, right, walls.left ? 'S' : '-',
+                    walls.front ? 'S' : '-', walls.right ? 'S' : '-', gSensor.faultSummary());
         sleepMs(100);
     }
     return 0;
@@ -275,6 +298,8 @@ int cmdImu(int argc, char** argv) {
                 domain::isSupportedImu(model)
                     ? ""
                     : ": modelo não aceito, o auto-teste do robô reprova");
+    std::printf("Faixa do giro: ±%.0f °/s (o robô usa ±1000; a curva termina pelo giroscópio)\n",
+                gImu.gyroFullScaleDegPerSec());
 
     std::printf("Lendo o giro Z por %ld s. Parado: o ângulo deve ficar perto de 0. Gire o robô "
                 "90° à mão: deve dar perto de ±90.\n",
@@ -348,8 +373,18 @@ int cmdMotor(int argc, char** argv) {
     ensureEncoders();
     gEncoders.reset();
     std::printf("Motores: esq %.2f, dir %.2f por %ld ms (depois freia)...\n", left, right, ms);
+    // Partida suave, como no robô: sem ela a corrente de partida pode reiniciar a placa.
+    constexpr int kRampStepMs = 8;
+    for (uint32_t t = 0; t < domain::kSoftStartMs && t < static_cast<uint32_t>(ms);
+         t += kRampStepMs) {
+        const double ramp = domain::softStartFactor(t);
+        gMotors.setNormalized(ramp * left, ramp * right);
+        sleepMs(kRampStepMs);
+    }
     gMotors.setNormalized(left, right);
-    sleepMs(static_cast<int>(ms));
+    if (ms > static_cast<long>(domain::kSoftStartMs)) {
+        sleepMs(static_cast<int>(ms - static_cast<long>(domain::kSoftStartMs)));
+    }
     gMotors.brake();
     const long countLeft = gEncoders.left();
     const long countRight = gEncoders.right();
@@ -445,7 +480,7 @@ int cmdLed(int argc, char** argv) {
     return 0;
 }
 
-// buzzer [ms | pronto | objetivo | alarme]: sem nome, um tom de 2,5 kHz por ms; com o nome, o
+// buzzer [ms | pronto | objetivo | alarme]: sem nome, um tom de 1,2 kHz por ms; com o nome, o
 // padrão que o robô toca (#392). O buzzer é passivo e o pino é do LEDC.
 int cmdBuzzer(int argc, char** argv) {
     ensureLocal();
@@ -466,7 +501,7 @@ int cmdBuzzer(int argc, char** argv) {
     }
     long ms = 0;
     if (!optionalLong(argc, argv, 1, 10, 5000, 300, ms)) return 1;
-    gLocal.beep(2500, static_cast<uint32_t>(ms));
+    gLocal.beep(1200, static_cast<uint32_t>(ms));
     return 0;
 }
 
@@ -573,10 +608,12 @@ int cmdVerificar(int /*argc*/, char** /*argv*/) {
     ensurePower();
     printCheck("INA219", gPower.present(), "calibração gravada e lida de volta em 0x40");
 
+    ensureSensor();  // liga e reendereça os ToF, como o robô faz no boot
     const bool tofAddressed = probe(kAddrTofLeft) && probe(kAddrTofFront) && probe(kAddrTofRight);
-    printCheck("ToF (endereços)", tofAddressed,
-               tofAddressed ? "0x30, 0x31 e 0x32 respondem"
-                            : "rode `tof xshut` para testar cada sensor");
+    printCheck("ToF (endereços)", tofAddressed && gSensor.allReady(),
+               tofAddressed && gSensor.allReady()
+                   ? "0x30, 0x31 e 0x32 respondem e foram configurados"
+                   : "rode `tof xshut` para testar cada sensor");
     esp_log_level_set("i2c.master", ESP_LOG_WARN);
 
     ensureLocal();
@@ -592,6 +629,8 @@ int cmdPinos(int /*argc*/, char** /*argv*/) {
 #else
     std::printf("Mapa da placa oficial (ESP32-S3), de include/adapters/BoardPins.hpp:\n");
 #endif
+    std::printf("  Motores    mapa: %s; PWM em %s\n", pins::kMotorWiringName,
+                adapters::kMotorDecayName);
     std::printf("  I2C        SDA=GPIO%d  SCL=GPIO%d\n", pins::kI2cSda, pins::kI2cScl);
     std::printf("  XSHUT ToF  frente=GPIO%d  esquerda=GPIO%d  direita=GPIO%d\n",
                 pins::kTofFrontXshut, pins::kTofLeftXshut, pins::kTofRightXshut);
@@ -706,6 +745,8 @@ extern "C" void app_main() {
     esp_console_register_help_command();
 
     std::printf("\n=== Rato Borrachudo: firmware de diagnóstico ===\n"
-                "Digite `help` para ver os comandos, ou `verificar` para começar.\n\n");
+                "Mapa de pinos dos motores: %s; PWM em %s\n"
+                "Digite `help` para ver os comandos, ou `verificar` para começar.\n\n",
+                pins::kMotorWiringName, adapters::kMotorDecayName);
     ESP_ERROR_CHECK(esp_console_start_repl(repl));
 }

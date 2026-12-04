@@ -4,6 +4,8 @@ Roteiro para testar **cada componente do robô separadamente**, com o mesmo cód
 
 > **Público:** equipe de eletrônica e hardware. Não é preciso instalar o ESP-IDF nem compilar nada. Basta o **Chrome ou o Edge** e um **cabo USB de dados**.
 
+> **Robô montado, firmware da corrida:** para testar o robô inteiro andando e juntar os logs que a equipe de firmware precisa, siga o [`ROTEIRO_TESTE_ROBO.md`](ROTEIRO_TESTE_ROBO.md).
+
 ## Como funciona
 
 O firmware de diagnóstico (`esp32-diagnostico/`) abre um console na serial. Nele, cada comando testa um componente: `i2c`, `tof`, `imu`, `ina`, `motor`, `enc`, `dip`, `botao`, `led`, `buzzer`, `ble`, `taxa` e `inverter`.
@@ -68,8 +70,8 @@ As tolerâncias (±10 mm, ±0,05 V, ±10 mA) são **sugestões**: o `4.3` não d
 | 3.7 | IMU: calibração do giro | `imu 10` parado; depois `imu 5` girando 90° à mão | Parado: a média do giro perto de 0 (anote o desvio). Girando: ângulo final perto de ±90° |
 | 3.8 | INA219: leitura e calibração | `ina 10`, com o multímetro em paralelo (tensão) e em série (corrente) | Tensão com erro de até ±0,05 V e corrente até ±10 mA em relação ao multímetro |
 | 3.9 | Motores: acionamento básico | `motor 0.5 0.5`, `motor -0.5 -0.5`, `motor 0.5 -0.5` | As duas rodas para frente, para trás, e girando em sentidos opostos. **Robô suspenso, com as rodas fora da mesa**. Se a roda esquerda girar ao contrário, rode `inverter motor` e repita (ver "Sentido da roda esquerda") |
-| 3.10 | Encoders: sentido | `motor 0.5 0.5` | Os dois encoders contam **positivo** para frente. Se o esquerdo vier negativo, rode `inverter enc` e repita |
-| 3.11 | Encoders: pulsos por volta | `enc zerar`, girar a roda **uma volta** à mão, `enc 1` | O valor de cada roda. O firmware usa **280**: se der outro, avise a equipe de firmware |
+| 3.10 | Encoders: sentido e lado | `enc zerar`, girar **uma roda por vez** à mão para a frente, `enc 1` | Só o encoder **daquela roda** conta, e **positivo**. Se a roda esquerda mexer o encoder direito, os encoders estão trocados no firmware: avise. Se o esquerdo vier negativo, rode `inverter enc` e repita |
+| 3.11 | Encoders: pulsos por volta | `enc zerar`, girar a roda **uma volta** à mão, `enc 1` | O valor de cada roda. O firmware usa **285**, medido em 04/11 (esquerda 284, direita 286, média de 5 voltas). Repita depois de mexer nas rodas ou nos motores; se mudar mais que uns 5 pulsos, avise a equipe de firmware |
 | 3.12 | Motores com encoders: velocidade | `motor 0.3 0.3 2000`, `motor 0.5 0.5 2000`, `motor 0.7 0.7 2000` | Pulsos/s crescem com a potência, e as duas rodas ficam parecidas (anote a diferença). **Não passe de 0.7** (aviso abaixo) |
 | 3.13 | DIP switch | `dip`, em cada combinação | Vias 1/2: abertas = 4x4, só a 1 = 8x4, só a 2 = 12x4, as duas = "combinação reservada". Via 3: canto de partida |
 | 3.14 | Botão, LEDs e buzzer | `botao`, `led pronto`, `led erro`, `led apagar`, `buzzer` | Cada toque aparece como "pressionado"/"solto"; os LEDs e o buzzer acionam |
@@ -82,16 +84,21 @@ As tolerâncias (±10 mm, ±0,05 V, ±10 mA) são **sugestões**: o `4.3` não d
 
 ### Sentido da roda esquerda (3.9 e 3.10)
 
-Os motores N20 são montados espelhados e o chicote é igual nos dois lados. Por isso o firmware **inverte a roda esquerda**, tanto no acionamento do motor quanto na contagem do encoder (decisão do hardware, #394). As constantes ficam em `include/adapters/BoardPins.hpp`:
+No robô montado na bancada, os **fios dos motores** foram soldados trocados em relação ao esquemático 4.3, e a equipe decidiu não ressoldar: a roda **esquerda** está nos pinos do motor 1 (16/15) e a **direita** nos do motor 2 (6/5). Os **encoders não foram trocados**: seguem o esquemático, com o esquerdo no encoder 2 (41/40) e o direito no encoder 1 (38/39). Até 07/11 o firmware trocava os encoders junto com os motores, e o controle de reta corrigia ao contrário (corrigido no `e4214c8`). A opção de build **`RATO_FIOS_MOTORES_TROCADOS`** (menu "Rato Borrachudo" do `idf.py menuconfig`, ligada por padrão na S3) faz o firmware seguir essa montagem. **Desligue-a quando o robô passar para a PCB** feita pelo esquemático. O sentido de cada roda fica nestas constantes do `include/adapters/BoardPins.hpp`:
 
-| Constante | Padrão | O que inverte |
-|:--|:--|:--|
-| `kInvertLeftMotor` | `true` | o acionamento do motor esquerdo |
-| `kInvertLeftEncoder` | `true` | a contagem do encoder esquerdo |
+| Constante | Fios trocados (padrão) | Esquemático | O que inverte |
+|:--|:--|:--|:--|
+| `kInvertLeftMotor` | `false` | `true` | o acionamento do motor esquerdo (o direito já sai certo pela ordem dos pinos) |
+| `kInvertLeftEncoder` | `false` | `true` | a contagem do encoder esquerdo |
 
-Como saber se o padrão está certo no chassi: rode `motor 0.5 0.5` (robô suspenso) e `enc`. As duas rodas têm que girar **para frente** e os dois encoders têm que contar **positivo**.
+No robô montado, o encoder **direito** conta para a frente com A e B trocados (`kEncRightA` = 39, `kEncRightB` = 38), medido em 07/11. O `pinos` do diagnóstico mostra `Enc esq A=GPIO41 B=GPIO40` e `Enc dir A=GPIO39 B=GPIO38`. Na PCB, o bloco do esquemático supõe o contrário (esquerdo invertido, direito normal): confira de novo antes de confiar nele.
 
-Se algo vier ao contrário, o comando **`inverter motor`** (ou **`inverter enc`**) inverte aquele lado **na hora, sem recompilar**, e `inverter` sozinho mostra o estado. Vale até reiniciar a placa. Quando achar a combinação certa, anote e peça à equipe de firmware para ajustar a constante correspondente.
+Como saber se o padrão está certo no chassi, **uma roda por vez** (com as duas juntas, encoders trocados passam despercebidos):
+
+1. Só no USB: `enc zerar`, gire **só a roda esquerda** à mão para a frente e rode `enc 1`. **Só o encoder esquerdo** conta, positivo. Repita com a direita.
+2. Com bateria e o robô suspenso: `motor 0.5 0 1000` e `enc 1`. Só a roda **esquerda** gira, para a frente, e só o encoder dela conta. Repita com `motor 0 0.5 1000`.
+
+Se algo vier ao contrário na roda esquerda, o comando **`inverter motor`** (ou **`inverter enc`**) inverte aquele lado **na hora, sem recompilar**, e `inverter` sozinho mostra o estado. Para a roda direita não há comando: anote e avise a equipe de firmware. Vale até reiniciar a placa. Quando achar a combinação certa, anote e peça à equipe de firmware para ajustar a constante correspondente.
 
 ### Sobre os ToF (3.3 a 3.5)
 
@@ -105,10 +112,10 @@ O buzzer da placa final é **passivo**, ligado por um **BC547 (NPN)**: ele preci
 
 | Comando | O que toca | Requisito |
 |:--|:--|:--|
-| `buzzer pronto` | 2 bips agudos (2,5 kHz) | RF-32 |
-| `buzzer objetivo` | 3 tons que sobem (2,0, 2,8 e 3,8 kHz) | RF-8 |
-| `buzzer alarme` | 3 bips graves (1,5 kHz), e depois silêncio | RF-9 e RF-55 |
-| `buzzer [ms]` | um tom de 2,5 kHz por `ms` (padrão 300) | |
+| `buzzer pronto` | 2 bips de 1,3 kHz | RF-32 |
+| `buzzer objetivo` | 3 tons que sobem (1,2, 1,35 e 1,5 kHz) | RF-8 |
+| `buzzer alarme` | 3 bips de 1,8 kHz, e depois silêncio | RF-9 e RF-55 |
+| `buzzer [ms]` | um tom de 1,2 kHz (a ressonância do transdutor) por `ms` (padrão 300) | |
 
 O que conferir: o buzzer fica **silencioso ao ligar a placa** e depois de cada padrão, e os três padrões se distinguem de ouvido. Os motores não são afetados: o PWM do buzzer usa um timer do LEDC só dele, e o dos motores segue a 20 kHz.
 

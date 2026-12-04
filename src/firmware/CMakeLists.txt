@@ -52,14 +52,35 @@ add_library(firmware_logic STATIC
     src/use_cases/SessionManager.cpp
     src/domain/Odometry.cpp
     src/domain/DipDecoder.cpp
+    src/domain/ReportFrame.cpp
     src/domain/BuzzerPattern.cpp
     src/domain/Pid.cpp
-    src/controller/MotionController.cpp
+    src/domain/WallCentering.cpp
+    src/domain/PivotClearance.cpp
+    src/domain/CellTurn.cpp
+    src/domain/ArcClearance.cpp
+    src/domain/WallPosition.cpp
+    src/domain/SweptFootprint.cpp
+    src/domain/WheelStall.cpp
+    src/domain/BridgeDrive.cpp
+    src/domain/MotorVoltage.cpp
+    src/controller/RunProfile.cpp
+    src/controller/TrapezoidProfile.cpp
+    src/controller/WheelLoop.cpp
+    src/controller/StraightMove.cpp
+    src/controller/PivotMove.cpp
+    src/controller/ArcUndo.cpp
+    src/controller/RaceTimeModel.cpp
     src/protocol/ProtocolV1.cpp
     src/telemetry/TelemetryBuffer.cpp
     src/telemetry/TelemetryEmitter.cpp
     src/domain/Maneuver.cpp
+    src/domain/Calibration.cpp
     src/domain/ImuIdentity.cpp
+    src/domain/BatteryMonitor.cpp
+    src/domain/SensorHealthMonitor.cpp
+    src/domain/SoftStart.cpp
+    src/drivers/Vl53l1x.cpp
 )
 
 target_include_directories(firmware_logic PUBLIC

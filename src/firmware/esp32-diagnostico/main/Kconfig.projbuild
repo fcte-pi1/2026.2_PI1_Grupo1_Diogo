@@ -1,0 +1,29 @@
+menu "Rato Borrachudo (diagnóstico)"
+
+    # Mesma opção do firmware do robô (esp32/main/Kconfig.projbuild): o diagnóstico usa o mesmo
+    # BoardPins.hpp e precisa enxergar a mesma ligação dos motores.
+    config RATO_FIOS_MOTORES_TROCADOS
+        bool "Fios dos motores trocados (robô montado na bancada)"
+        depends on IDF_TARGET_ESP32S3
+        default y
+        help
+            No robô montado na bancada, os fios dos motores foram soldados trocados em
+            relação ao esquemático 4.3: a roda esquerda está nos pinos do motor 1
+            (16/15) e a direita nos do motor 2 (6/5). Os encoders seguem o esquemático
+            (esquerdo 41/40, direito 38/39), medido em 07/11. Ligada, o firmware segue
+            essa montagem. Desligue quando o robô passar para a PCB feita pelo
+            esquemático.
+
+    # Mesma opção do firmware do robô, para medir a zona morta com o comando `motor`.
+    config RATO_SLOW_DECAY
+        bool "PWM dos motores em slow decay (experimental)"
+        default n
+        help
+            No tempo desligado do PWM, o motor fica freado em vez de solto. A
+            velocidade fica proporcional à potência, o que deve tirar a zona morta
+            de 0,45-0,51 em que as rodas não arrancam. A mesma potência dá mais
+            força que no fast decay: as potências e o kp foram calibrados em fast
+            decay e precisam ser refeitos (D7 do ROTEIRO_TESTE_ROBO.md).
+            Desligada, nada muda.
+
+endmenu

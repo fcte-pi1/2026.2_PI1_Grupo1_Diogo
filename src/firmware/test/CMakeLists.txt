@@ -16,25 +16,66 @@ FetchContent_MakeAvailable(googletest)
 add_executable(firmware_tests
     domain/MazeTest.cpp
     domain/FloodFillTest.cpp
+    domain/FloodFillPropertyTest.cpp
     simulation/SimulatedRobot.hpp
     use_cases/NavigatorTest.cpp
+    use_cases/ContinuousRunTest.cpp
+    use_cases/SerpentineMazeTest.cpp
+    use_cases/TrackMaze0911Test.cpp
+    use_cases/TrackMazeCornersTest.cpp
+    use_cases/ExplorationTest.cpp
     spy/SpySignalPort.hpp
     spy/SpyTelemetryPort.hpp
     use_cases/SessionManagerTest.cpp
     domain/OdometryTest.cpp
     domain/DipDecoderTest.cpp
+    domain/OrientationTest.cpp
     domain/BuzzerPatternTest.cpp
+    domain/ButtonGestureTest.cpp
     domain/PidTest.cpp
-    controller/MotionControllerTest.cpp
+    controller/MotionProfileTest.cpp
+    controller/MotionSimulationTest.cpp
+    controller/ArcUndoTest.cpp
+    controller/RaceTimeModelTest.cpp
+    controller/VoltageSlewTest.cpp
+    controller/HeadingFusionTest.cpp
+    controller/RunProfileTest.cpp
+    controller/OffsetFilterTest.cpp
+    simulation/MotorPlant.hpp
     protocol/ProtocolV1Test.cpp
     telemetry/TelemetryBufferTest.cpp
     telemetry/TelemetryEmitterTest.cpp
     domain/ManeuverTest.cpp
+    domain/CalibrationTest.cpp
     domain/ImuIdentityTest.cpp
+    domain/RobotParametersTest.cpp
+    domain/BatteryMonitorTest.cpp
+    domain/SensorHealthMonitorTest.cpp
+    domain/SoftStartTest.cpp
+    domain/WallCenteringTest.cpp
+    domain/LateralPoseTest.cpp
+    domain/PivotClearanceTest.cpp
+    domain/CellTurnTest.cpp
+    domain/ArcClearanceTest.cpp
+    domain/WallPositionTest.cpp
+    domain/DynamicFrontStopTest.cpp
+    domain/FrontStopGuardTest.cpp
+    domain/CellsPassedTest.cpp
+    domain/GyroBiasTrackerTest.cpp
+    domain/ThermalWatchTest.cpp
+    domain/SweptFootprintTest.cpp
+    domain/WheelStallTest.cpp
+    domain/BridgeDriveTest.cpp
+    drivers/Vl53l1xTest.cpp
+    adapters/BoardPinsAssembledTest.cpp
+    adapters/BoardPinsSchematicTest.cpp
+    adapters/BoardPinsProtoTest.cpp
 )
 
 target_include_directories(firmware_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
+    # driver/gpio.h e sdkconfig.h mínimos, só para testar o BoardPins.hpp no PC
+    ${CMAKE_CURRENT_SOURCE_DIR}/idf_stubs
 )
 
 target_link_libraries(firmware_tests PRIVATE

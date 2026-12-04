@@ -16,7 +16,6 @@
     "seed": "tsx scripts/seed.ts",
     "seed:prod": "node dist/scripts/seed.js",
     "seed:historico": "tsx scripts/seed-historico.ts",
-    "ponte": "tsx ponte/cli.ts",
     "simulador": "tsx simulador/cli.ts",
     "medir:ct-be-32": "tsx medicoes/ct-be-32.ts",
     "medir:ct-be-33": "tsx medicoes/ct-be-33.ts",
@@ -40,8 +39,7 @@
     "fastify": "5.12.7",
     "node-pg-migrate": "9.0.0",
     "pg": "8.23.1",
-    "pino": "10.4.0",
-    "serialport": "13.0.0"
+    "pino": "10.4.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -63,7 +61,6 @@
   },
   "allowScripts": {
     "argon2@0.45.1": true,
-    "esbuild@0.28.2": true,
-    "@serialport/bindings-cpp@13.0.0": true
+    "esbuild@0.28.2": true
   }
 }

@@ -10,4 +10,64 @@ menu "Rato Borrachudo"
             Os ToF já estão como stub (sem paredes), então a corrida percorre o
             labirinto aberto até o objetivo. NUNCA ligar na placa do robô.
 
+    config RATO_PROTOBOARD
+        bool "Montagem em protoboard (mapa de pinos de 25/11)"
+        depends on IDF_TARGET_ESP32S3
+        default n
+        help
+            Mapa de pinos da montagem em protoboard: tudo na barra J1 da DevKit,
+            botão de largada no BOOT da própria placa (GPIO 0), sem LEDs
+            (include/adapters/BoardPins.hpp). Desligada, vale o mapa do robô
+            anterior. NÃO gravar um mapa numa montagem feita pelo outro: há saídas
+            que cairiam em chaves ligadas ao GND.
+
+    config RATO_FIOS_MOTORES_TROCADOS
+        bool "Fios dos motores trocados (robô montado na bancada)"
+        depends on IDF_TARGET_ESP32S3 && !RATO_PROTOBOARD
+        default y
+        help
+            No robô montado na bancada, os fios dos motores foram soldados trocados em
+            relação ao esquemático 4.3: a roda esquerda está nos pinos do motor 1
+            (16/15) e a direita nos do motor 2 (6/5). Os encoders seguem o esquemático
+            (esquerdo 41/40, direito 38/39), medido em 07/11. Ligada, o firmware segue
+            essa montagem. Desligue quando o robô passar para a PCB feita pelo
+            esquemático.
+
+    config RATO_LOG_RETA
+        bool "Logar a reta e as curvas no fim de cada movimento (calibração)"
+        default n
+        help
+            Para calibrar o ganho da reta e a curva na pista (com o cabo USB). No fim de
+            cada advanceCell, uma linha com a tag "reta": pulsos de cada roda, erro final
+            e máximo, maior correção e quantos passos de 1 ms ficaram no limite. No fim
+            de cada curva, uma linha com a tag "curva": ângulo do giroscópio ao frear e
+            depois do freio, tempo e pulsos medidos contra os esperados sem patinar. Não
+            muda o movimento; o log leva alguns ms durante a frenagem.
+
+    config RATO_CENTRALIZAR_PAREDES
+        bool "Centralizar pelas paredes laterais na reta (RF-44, experimental)"
+        depends on !RATO_BANCADA
+        default n
+        help
+            Na reta, soma ao erro dos encoders o deslocamento lateral lido pelos ToF
+            laterais (domain/WallCentering, docs/rf44-centralizacao.md). Ganhos iniciais
+            NÃO calibrados em RobotParameters.hpp (kWallCentering). Desligada, o
+            advanceCell anda só pelos encoders, como antes.
+
+    config RATO_SLOW_DECAY
+        bool "PWM dos motores em slow decay"
+        depends on !RATO_BANCADA
+        default n
+        help
+            DESLIGADA por padrão desde 10/11: todos os testes de pista de 09/11 e os
+            parâmetros de movimento (teto de 7,5 V, empurrão de 2,5 V, 200 mm/s) foram
+            feitos em FAST decay. Um build com os padrões tem de ser o build testado.
+            No tempo desligado do PWM, o motor fica freado em vez de solto: a
+            tensão média no motor fica proporcional ao comando, sem a zona morta
+            do fast decay (perto de 50%, quase nada chegava ao motor).
+            O controle de movimento pede tensão no motor e converte pelo modo do
+            PWM e pela bateria (domain/MotorVoltage), então funciona nos dois
+            modos; em slow decay a resposta é linear e o feedforward acerta mais.
+            Desligue só para comparar com o fast decay.
+
 endmenu

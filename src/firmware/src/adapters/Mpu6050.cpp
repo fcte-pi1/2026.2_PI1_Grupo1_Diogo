@@ -13,7 +13,7 @@ constexpr uint8_t kAddress = 0x68;
 constexpr uint8_t kWhoAmI = 0x75;
 constexpr uint8_t kPwrMgmt1 = 0x6B;
 constexpr uint8_t kGyroZoutH = 0x47;
-constexpr double kGyroScale = 131.0;  // LSB/(graus/s) na faixa ±250 dps
+constexpr uint8_t kAccelXoutH = 0x3B;  // 14 bytes: acel X Y Z, temperatura, giro X Y Z
 constexpr int kTimeoutMs = 100;
 
 // Devolve false quando a transação I²C falha (sem ACK, timeout), como no Ina219 (#357):
@@ -40,6 +40,25 @@ void Mpu6050::begin(i2c_master_bus_handle_t bus) {
     const uint8_t wake[2] = {kPwrMgmt1, 0x00};  // sai do modo sleep
     if (i2c_master_transmit(device_, wake, 2, kTimeoutMs) != ESP_OK) {
         ESP_LOGE(kTag, "MPU-6050 nao respondeu em 0x%02X ao sair do sleep", kAddress);
+    }
+
+    // Faixa de ±1000 °/s: a curva termina só pelo giroscópio, e um pivô passa dos ±250 °/s do
+    // padrão. A escala vem do valor LIDO DE VOLTA: se a escrita falhar, ela continua batendo com o
+    // sensor (com a escala errada, o ângulo sairia 4x menor e o robô giraria demais).
+    const uint8_t range[2] = {domain::kGyroConfigRegister, domain::kGyroConfigForTurns};
+    (void)i2c_master_transmit(device_, range, 2, kTimeoutMs);
+    uint8_t gyroConfig = 0;
+    const bool readBack = readRegisters(device_, domain::kGyroConfigRegister, &gyroConfig, 1);
+    if (readBack) {
+        gyroScale_ = domain::gyroLsbPerDegPerSec(gyroConfig);
+    }
+    constexpr uint8_t kFsSelMask = 0x18;
+    if (!readBack || (gyroConfig & kFsSelMask) != (domain::kGyroConfigForTurns & kFsSelMask)) {
+        ESP_LOGW(kTag, "giroscopio ficou em +-%.0f graus/s (GYRO_CONFIG=0x%02X): curvas rapidas "
+                       "podem saturar a leitura",
+                 gyroFullScaleDegPerSec(), gyroConfig);
+    } else {
+        ESP_LOGI(kTag, "giroscopio em +-%.0f graus/s", gyroFullScaleDegPerSec());
     }
 }
 
@@ -72,13 +91,46 @@ bool Mpu6050::present() const {
     return true;
 }
 
-double Mpu6050::gyroZDegPerSec() const {
+std::optional<double> Mpu6050::readGyroZDegPerSec() const {
     uint8_t bytes[2] = {};
     if (!readRegisters(device_, kGyroZoutH, bytes, 2)) {
-        return 0.0;  // como o Ina219: sem leitura, 0 (o auto-teste já reprovou o sensor ausente)
+        ++readErrors_;
+        return std::nullopt;
     }
     const int16_t raw = static_cast<int16_t>((bytes[0] << 8) | bytes[1]);
-    return raw / kGyroScale;
+    return raw / gyroScale_;
+}
+
+std::optional<Mpu6050::Sample> Mpu6050::readAll() const {
+    uint8_t bytes[14] = {};
+    if (!readRegisters(device_, kAccelXoutH, bytes, sizeof bytes)) {
+        ++readErrors_;
+        return std::nullopt;
+    }
+    auto word = [&bytes](int index) {
+        return static_cast<int16_t>((bytes[2 * index] << 8) | bytes[2 * index + 1]);
+    };
+    constexpr double kAccelLsbPerG = 16384.0;  // ±2 g (ACCEL_CONFIG no valor do reset)
+    Sample sample{};
+    for (int axis = 0; axis < 3; ++axis) {
+        sample.accelG[axis] = word(axis) / kAccelLsbPerG;
+        sample.gyroDps[axis] = word(4 + axis) / gyroScale_;
+    }
+    sample.temperatureC = word(3) / 340.0 + 36.53;  // fórmula do MPU-6050 (clones: aproximado)
+    return sample;
+}
+
+std::optional<uint8_t> Mpu6050::powerManagement() const {
+    uint8_t value = 0;
+    if (!readRegisters(device_, kPwrMgmt1, &value, 1)) {
+        return std::nullopt;
+    }
+    return value;
+}
+
+double Mpu6050::gyroZDegPerSec() const {
+    // Como o Ina219: sem leitura, 0 (o auto-teste já reprovou o sensor ausente).
+    return readGyroZDegPerSec().value_or(0.0);
 }
 
 }  // namespace micromouse::adapters

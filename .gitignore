@@ -357,3 +357,14 @@ Thumbs.db
 # Python (ponte BLE)
 __pycache__/
 .pytest_cache/
+
+# Metadados do Windows (WSL)
+*:Zone.Identifier
+
+# Resultados dos testes do robô e builds da auditoria (gerados)
+teste-v3/resultados/
+auditoria/*
+!auditoria/AUDITORIA-*.md
+
+# Pacotes de resultados: nunca versionar
+*.zip
