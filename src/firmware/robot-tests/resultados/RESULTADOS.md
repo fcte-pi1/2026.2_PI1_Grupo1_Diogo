@@ -5441,3 +5441,504 @@ ajuste fino LIGADO (calib ajuste_fino_max=15, arco e pivo), comparar com t1/t2. 
 - quedas_tof: 0
 - calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
 
+## OFICIAL-02-12 (tentativa 1) — corrida — FALHOU — 15:02:15
+
+labirinto oficial 4x4, largada D4, medidas de 01/12 + tof_lado_ao_centro 45. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t1.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 9
+- celulas: 11
+- posicao_final: l3,c1
+- fora: 0
+- tempo_s: 43.2
+- s_por_passo: 4.71
+- curvas: 11
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 4
+- curva_final_min: 88.5
+- curva_final_max: 89.0
+- reta_giro_max: 3.5
+- lateral_pos_curva_min: 0
+- rumo_perdido: 2
+- curva_travada: 0
+- tentativa2: 0
+- paradas_pela_frente: 6
+- mapa_esquecido: 1
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 1.00 mm/grau
+
+- calibração (02/12 15:06:07): gravado no robô: ganho_rumo=2 rumo_max_mm=12
+
+## OFICIAL-02-12 (tentativa 2) — corrida — FALHOU — 15:08:57
+
+labirinto oficial, ganho_rumo=2 rumo_max_mm=12. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t2.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 7
+- celulas: 9
+- posicao_final: l3,c1
+- fora: 0
+- tempo_s: 35.0
+- s_por_passo: 4.9
+- curvas: 9
+- ajustes_antes_da_curva: 2
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 88.7
+- curva_final_max: 88.8
+- reta_giro_max: 6.0
+- lateral_pos_curva_min: 0
+- rumo_perdido: 2
+- curva_travada: 0
+- tentativa2: 0
+- paradas_pela_frente: 5
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 3) — corrida — FALHOU — 15:58:50
+
+firmware com re corrigida. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t3.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 8
+- celulas: 10
+- posicao_final: l2,c1
+- fora: 0
+- tempo_s: 50.2
+- s_por_passo: 6.4
+- curvas: 13
+- ajustes_antes_da_curva: 2
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 35.2
+- curva_final_max: 89.0
+- reta_giro_max: 1.6
+- lateral_pos_curva_min: 0
+- rumo_perdido: 0
+- curva_travada: 4
+- tentativa2: 1
+- paradas_pela_frente: 5
+- mapa_esquecido: 1
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 4) — corrida — FALHOU — 16:11:21
+
+firmware com re corrigida. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t4.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 10.7
+- s_por_passo: 5.22
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 60.3
+- curva_final_max: 60.3
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 5) — corrida — FALHOU — 16:12:49
+
+firmware com re corrigida. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t5.log.
+
+- curvas: 0
+- ajustes_antes_da_curva: 0
+- rumo_perdido: 0
+- curva_travada: 0
+- tentativa2: 0
+- paradas_pela_frente: 0
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+
+## OFICIAL-02-12 (tentativa 6) — corrida — FALHOU — 16:13:12
+
+firmware com re corrigida. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t6.log.
+
+- labirinto: 12x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 11.3
+- s_por_passo: 5.68
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 62.5
+- curva_final_max: 62.5
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 7) — corrida — FALHOU — 16:16:08
+
+firmware com re corrigida. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t7.log.
+
+- labirinto: 4x8
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l4,c0
+- fora: 0
+- tempo_s: 10.4
+- s_por_passo: 4.87
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 64.4
+- curva_final_max: 64.4
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 8) — corrida — FALHOU — 16:25:39
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t8.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 11.4
+- s_por_passo: 5.69
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 58.8
+- curva_final_max: 58.8
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 9) — corrida — FALHOU — 16:28:48
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t9.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 8
+- celulas: 11
+- posicao_final: l3,c0
+- fora: 8
+- tempo_s: 29.9
+- s_por_passo: 3.47
+- curvas: 0
+- ajustes_antes_da_curva: 0
+- reta_giro_max: 10.0
+- rumo_perdido: 3
+- curva_travada: 0
+- tentativa2: 0
+- paradas_pela_frente: 2
+- mapa_esquecido: 3
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 10) — corrida — FALHOU — 16:30:52
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t10.log.
+
+- labirinto: 4x4
+- via3: fechada
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l0,c1
+- fora: 0
+- tempo_s: 39.3
+- s_por_passo: 6.72
+- curvas: 8
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 31.8
+- curva_final_max: 88.9
+- reta_giro_max: 1.6
+- lateral_pos_curva_min: 0
+- rumo_perdido: 0
+- curva_travada: 4
+- tentativa2: 1
+- paradas_pela_frente: 3
+- mapa_esquecido: 1
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 11) — corrida — FALHOU — 16:32:43
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t11.log.
+
+- labirinto: 4x4
+- via3: fechada
+- resultado: FALHA
+- passos: 6
+- celulas: 8
+- posicao_final: l0,c1
+- fora: 0
+- tempo_s: 39.9
+- s_por_passo: 6.87
+- curvas: 8
+- ajustes_antes_da_curva: 1
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 30.9
+- curva_final_max: 89.1
+- reta_giro_max: 1.6
+- lateral_pos_curva_min: 0
+- rumo_perdido: 0
+- curva_travada: 4
+- tentativa2: 1
+- paradas_pela_frente: 3
+- mapa_esquecido: 1
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 12) — corrida — FALHOU — 16:35:31
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t12.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 10
+- celulas: 15
+- posicao_final: l1,c0
+- fora: 11
+- tempo_s: 38.9
+- s_por_passo: 3.69
+- curvas: 0
+- ajustes_antes_da_curva: 0
+- reta_giro_max: 10.0
+- rumo_perdido: 3
+- curva_travada: 0
+- tentativa2: 0
+- paradas_pela_frente: 3
+- mapa_esquecido: 5
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 13) — corrida — FALHOU — 16:53:47
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t13.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 11.7
+- s_por_passo: 6.04
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 36.4
+- curva_final_max: 36.4
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 14) — corrida — FALHOU — 16:58:09
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t14.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 4
+- celulas: 6
+- posicao_final: l1,c1
+- fora: 0
+- tempo_s: 25.9
+- s_por_passo: 6.75
+- curvas: 5
+- ajustes_antes_da_curva: 2
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 3
+- curva_final_min: 61.8
+- curva_final_max: 88.5
+- lateral_pos_curva_min: 37
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 3
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 15) — corrida — FALHOU — 16:59:58
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t15.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 11.2
+- s_por_passo: 5.72
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 56.8
+- curva_final_max: 56.8
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 16) — corrida — FALHOU — 17:01:39
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t16.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 11.3
+- s_por_passo: 5.73
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 61.7
+- curva_final_max: 61.7
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
+## OFICIAL-02-12 (tentativa 17) — corrida — FALHOU — 17:03:46
+
+4x4 oficial, largada D4. Log: logs/corridas/OFICIAL-02-12/OFICIAL-02-12_t17.log.
+
+- labirinto: 4x4
+- via3: aberta
+- resultado: FALHA
+- passos: 2
+- celulas: 3
+- posicao_final: l0,c0
+- fora: 0
+- tempo_s: 11.2
+- s_por_passo: 5.61
+- curvas: 1
+- ajustes_antes_da_curva: 0
+- frontal_na_parada_min: 0
+- frontal_na_parada_abaixo_40: 1
+- curva_final_min: 47.7
+- curva_final_max: 47.7
+- rumo_perdido: 0
+- curva_travada: 2
+- tentativa2: 0
+- paradas_pela_frente: 1
+- mapa_esquecido: 0
+- espera_lado: 0
+- tof_parou: 0
+- i2c_erros_tof: 0
+- quedas_tof: 0
+- calib: giro x1.000, freio arco 2.6 pivo 4.0 graus (autoajuste desligado), ganho de rumo 2.00 mm/grau
+
